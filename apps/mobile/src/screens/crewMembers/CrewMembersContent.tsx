@@ -9,6 +9,7 @@ import { MoreVertical } from 'lucide-react-native';
 import type { CrewMemberItem } from '../../entities/crew/api/crewMembersGetFetch';
 import { crewQueries } from '../../entities/crew/api/crew.queries';
 import { resolveMbtiDisplay } from '../../features/crew/manage/members/lib/resolveMbtiDisplay';
+import { shouldShowMembersEmptyState } from '../../features/crew/manage/members/lib/shouldShowMembersEmptyState';
 import { useDelegateCrewOwnerMutation } from '../../features/crew/manage/members/model/useDelegateCrewOwnerMutation';
 import { useKickCrewMemberMutation } from '../../features/crew/manage/members/model/useKickCrewMemberMutation';
 import type { RootStackParamList } from '../../navigation/types';
@@ -47,7 +48,7 @@ export function CrewMembersContent({ route }: CrewMembersContentProps) {
   const { crewId } = route.params;
   const insets = useSafeAreaInsets();
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery(
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending } = useInfiniteQuery(
     crewQueries.members({ crewId }),
   );
 
@@ -75,7 +76,7 @@ export function CrewMembersContent({ route }: CrewMembersContentProps) {
     setTimeout(() => setMenu({ kind: 'confirmDelegate', item }), SHEET_CLOSE_DELAY_MS);
   };
 
-  if (members.length === 0 && !isFetchingNextPage) {
+  if (shouldShowMembersEmptyState({ isPending, memberCount: members.length })) {
     return (
       <View className="flex-1 items-center justify-center bg-grayscale100">
         <Text.sm className="text-grayscale500">크루원이 없습니다</Text.sm>

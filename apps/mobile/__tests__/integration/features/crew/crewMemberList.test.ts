@@ -258,6 +258,31 @@ describe('크루원 목록 쿼리', () => {
     expect(secondPage).toBe(firstPage + 1);
   });
 
+  it('HTTP 200 으로 온 에러 봉투를 삼키지 않고 경계까지 던진다', async () => {
+    /**
+     * 백엔드는 인증·도메인 실패도 **HTTP 200** 으로 내려준다. 실패 응답에는 `data` 가 아예 없다.
+     * 봉투를 안 보고 `res.data.data.resultsSize` 를 읽으면 TypeError 가 나는데,
+     * 그건 `ErrorHandlingWrapper` 가 그리는 오류 폴백이 아니라 읽을 수 없는 빨간 화면이다.
+     */
+    server.use(
+      http.get(`${BASE}/crews/42/members`, () =>
+        HttpResponse.json(
+          { status: 400, success: false, error: { code: 'CRM001', message: '사용자가 크루에 속해있지 않습니다.' } },
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const { result } = renderHook(() => useInfiniteQuery(crewQueries.members({ crewId: 42 })), {
+      wrapper: createWrapper(createQueryClient()),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).not.toBeInstanceOf(TypeError);
+    expect(result.current.error?.message).toBe('사용자가 크루에 속해있지 않습니다.');
+  });
+
   it('크루원이 없으면 빈 배열을 반환한다', async () => {
     server.use(
       http.get(`${BASE}/crews/42/members`, () =>

@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 
-import { makeQueryOptions } from '../../../shared/lib/queries/makeQueryOptions';
+import { QueryError, makeQueryOptions } from '../../../shared/lib/queries/makeQueryOptions';
 import { type CrewAnnounceListGetFetchParams, crewAnnounceListGetFetch } from './crewAnnounceListGetFetch';
 import { type CrewDetailGetFetchParams, crewDetailGetFetch } from './crewDetailGetFetch';
 import { type CrewHomeInfoGetFetchParams, crewHomeInfoGetFetch } from './crewHomeInfoGetFetch';
@@ -84,12 +84,24 @@ export const crewQueries = {
    * **`initialPageParam` 은 1이다.** 크루원 API 는 1-based 라 page=0 과 page=1 이
    * 같은 첫 페이지를 반환한다(실측). 0 으로 시작하면 fetchNextPage 시 page=1 이 되어
    * 첫 페이지를 두 번 받아 같은 사람이 목록에 두 번 들어간다.
+   *
+   * **봉투의 `error` 를 먼저 본다.** 백엔드는 인증·도메인 실패도 HTTP 200 으로 내려주고
+   * 그 응답에는 `data` 가 아예 없다. 벗기지 않고 `res.data.data.resultsSize` 를 읽으면
+   * TypeError 가 나는데, 그건 `ErrorHandlingWrapper` 가 그리는 오류 폴백이 아니라
+   * 무슨 일이 났는지 알 수 없는 빨간 화면이다.
+   * `makeQueryOptions` 가 하는 일과 같지만 그 헬퍼는 `queryOptions` 전용이라
+   * 무한쿼리에는 쓸 수 없어 여기서 직접 한다 — `squad.queries.ts` 와 같은 처방이다.
    */
   members: ({ crewId, size = 5 }: Pick<CrewMembersGetFetchParams, 'crewId' | 'size'>) =>
     infiniteQueryOptions({
       queryKey: [...crewQueries.lists(), 'members', crewId, size],
       queryFn: async ({ pageParam }) => {
         const res = await crewMembersGetFetch({ crewId, size, page: pageParam });
+
+        if (res.data.error) {
+          throw new QueryError(res.data.error.code, res.data.error.message);
+        }
+
         return {
           data: res.data.data,
           nextPage: res.data.data.resultsSize === size ? pageParam + 1 : undefined,
