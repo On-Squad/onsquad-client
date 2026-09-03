@@ -19,7 +19,7 @@ const DISABLED_OPACITY = 0.4;
 /**
  * 크루 관리 허브. 웹 `features/crew/manage/ui/CrewManageList` 의 미러.
  *
- * **줄 5개를 웹과 같이 그리되 이번에 동작하는 것은 "참가 신청" 하나다.**
+ * **줄 5개를 웹과 같이 그리되 크루정보 수정·크루 삭제는 아직 이관하지 않았다.**
  * 나머지를 지우지 않는 이유는 두 가지다 — 관리 화면의 전체 모양을 사용자가 알 수 있고,
  * 서버가 주는 카운트는 지금도 진짜라 보여줄 값이 있다.
  *
@@ -57,12 +57,15 @@ export function CrewManageContent({ route, navigation }: CrewManageContentProps)
         <CountLabel count={manage.requestCnt} />
       </NavButton>
 
-      <View style={{ opacity: DISABLED_OPACITY }}>
-        <NavButton disabled>
-          <NavButtonLabel>스쿼드</NavButtonLabel>
-          <CountLabel count={manage.squadCnt} />
-        </NavButton>
-      </View>
+      <NavButton
+        onPress={() => {
+          const target = resolveManageRow('squad', { crewId, crewName });
+          if (target) navigation.navigate(target.screen, target.params);
+        }}
+      >
+        <NavButtonLabel>스쿼드</NavButtonLabel>
+        <CountLabel count={manage.squadCnt} />
+      </NavButton>
 
       <NavButton
         onPress={() => {

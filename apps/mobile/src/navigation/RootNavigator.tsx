@@ -10,6 +10,7 @@ import { CrewHomeScreen } from '../screens/crewHome';
 import { CrewManageScreen } from '../screens/crewManage';
 import { CrewMembersScreen } from '../screens/crewMembers';
 import { CrewParticipantsScreen } from '../screens/crewParticipants';
+import { CrewSquadManageScreen } from '../screens/crewSquadManage';
 import { CrewNewScreen } from '../screens/crewNew';
 import { LoginScreen } from '../screens/login';
 import { NotificationScreen } from '../screens/notification';
@@ -74,6 +75,11 @@ export function RootNavigator() {
           name="CrewMembers"
           component={CrewMembersScreen}
           options={appHeaderOptions({ title: '크루원' })}
+        />
+        <Stack.Screen
+          name="CrewSquadManage"
+          component={CrewSquadManageScreen}
+          options={appHeaderOptions({ title: '스쿼드 관리' })}
         />
         <Stack.Screen name="CrewNew" component={CrewNewScreen} options={appHeaderOptions({ title: '크루 개설' })} />
         <Stack.Screen

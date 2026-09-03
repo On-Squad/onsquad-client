@@ -7,13 +7,14 @@ export type ManageHubRow = 'crewInfo' | 'participants' | 'squad' | 'crewMembers'
 export type ManageRowTarget =
   | { screen: 'CrewMembers'; params: RootStackParamList['CrewMembers'] }
   | { screen: 'CrewParticipants'; params: RootStackParamList['CrewParticipants'] }
+  | { screen: 'CrewSquadManage'; params: RootStackParamList['CrewSquadManage'] }
   | null;
 
 /**
  * 크루 관리 허브의 줄을 눌렀을 때 이동할 화면을 순수하게 계산한다.
  *
- * 활성 줄: 크루원(crewMembers) · 참가 신청(participants).
- * 비활성 줄: 크루정보 수정(crewInfo) · 스쿼드(squad) · 크루 삭제(crewDelete) — null 을 돌려준다.
+ * 활성 줄: 크루원(crewMembers) · 참가 신청(participants) · 스쿼드(squad).
+ * 비활성 줄: 크루정보 수정(crewInfo) · 크루 삭제(crewDelete) — null 을 돌려준다.
  */
 export function resolveManageRow(
   row: ManageHubRow,
@@ -21,5 +22,6 @@ export function resolveManageRow(
 ): ManageRowTarget {
   if (row === 'crewMembers') return { screen: 'CrewMembers', params };
   if (row === 'participants') return { screen: 'CrewParticipants', params };
+  if (row === 'squad') return { screen: 'CrewSquadManage', params };
   return null;
 }
