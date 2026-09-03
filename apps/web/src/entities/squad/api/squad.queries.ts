@@ -43,7 +43,7 @@ export const squadQueries = {
         };
       },
       getNextPageParam: (lastPage) => lastPage.nextPage,
-      initialPageParam: 0,
+      initialPageParam: 1,
     }),
 
   comments: ({ squadId, page, size }: { squadId: number; page?: number; size?: number }) =>

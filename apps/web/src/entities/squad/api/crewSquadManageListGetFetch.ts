@@ -26,5 +26,5 @@ export interface CrewSquadManageListResponseProps extends ResponseModel {
  * 크루 스쿼드 관리 목록 조회
  * - GET /api/crews/{crewId}/squads/manage
  */
-export const crewSquadManageListGetFetch = ({ crewId, size = 5, page = 0 }: CrewSquadManageListGetFetchParams) =>
+export const crewSquadManageListGetFetch = ({ crewId, size = 5, page = 1 }: CrewSquadManageListGetFetchParams) =>
   apiFetch.get<CrewSquadManageListResponseProps>(`/crews/${crewId}/squads/manage?size=${size}&page=${page}`);
