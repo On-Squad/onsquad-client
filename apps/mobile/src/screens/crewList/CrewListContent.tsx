@@ -10,12 +10,13 @@ import { FlatList, TextInput, View } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useSuspenseInfiniteQuery } from '@tanstack/react-query';
+import { useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react-native';
 import { debounce } from 'es-toolkit';
 
 import SearchBanner from '../../assets/images/search_banner.svg';
 import { crewQueries } from '../../entities/crew/api/crew.queries';
+import { getCrewListInitialData } from '../../features/crew/list';
 import type {
   MainTabParamList,
   RootStackParamList,
@@ -76,10 +77,24 @@ export function CrewListContent({ navigation }: CrewListContentProps) {
     debouncedSetSearch(searchText);
   }, [searchText, debouncedSetSearch]);
 
+  /**
+   * **홈이 이미 받아둔 1페이지를 그대로 쓴다.**
+   *
+   * 이 쿼리는 홈 화면(`HomeContent`)과 **같은 키**라 탭을 옮겨와도 캐시가 살아 있다.
+   * 그래서 여기서 suspend 하지 않는다 — 홈을 거쳐 들어온 경우에 한해서다.
+   */
+  const { data: crewList } = useSuspenseQuery(crewQueries.list());
+
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
-    useSuspenseInfiniteQuery(
-      crewQueries.infiniteList({ crewName: debouncedSearch }),
-    );
+    useSuspenseInfiniteQuery({
+      ...crewQueries.infiniteList({ crewName: debouncedSearch }),
+      // 없으면 무한쿼리가 비어 있어 다시 suspend 하고, 목록 → 회색 폴백 → 목록 순으로 깜빡인다.
+      // 웹 `CommunityContainer` 가 하는 일과 같다.
+      initialData: getCrewListInitialData({
+        crewName: debouncedSearch,
+        crewList,
+      }),
+    });
 
   // 매 렌더 새 배열을 만들면 FlatList 가 목록 전체를 다시 그린다.
   const crews = useMemo(
