@@ -156,18 +156,18 @@ export function CrewListContent({ navigation }: CrewListContentProps) {
                       {/*
                     **높이를 고정한다.** RN `TextInput` 은 padding 만 주면 글자가 들어오는 순간
                     글꼴 메트릭으로 높이를 다시 계산해 인풋이 찌그러진다(실측).
-                    웹 shadcn `input` 도 `h-10` 으로 고정하고 있고,
-                    RN 쪽 `shared/ui/Input` 은 `h-12` 를 쓴다 — 그것과 맞춘다.
+                    웹 shadcn `input` 과 같은 `h-10` 이다 — `shared/ui/Input` 도 같은 값을 쓴다.
+                    아이콘 `top-3` 은 (40 - 16) / 2 = 12 다. 높이를 바꾸면 이 값도 같이 바꿔야 한다.
                   */}
                       <TextInput
-                        className="h-12 w-full rounded-md border border-grayscale200 bg-white px-3 pr-10 text-sm text-grayscale900"
+                        className="h-10 w-full rounded-md border border-grayscale200 bg-white px-3 pr-10 text-sm text-grayscale900"
                         placeholder="크루를 검색해보세요."
                         placeholderTextColor={PLACEHOLDER_COLOR}
                         value={searchText}
                         onChangeText={setSearchText}
                         returnKeyType="search"
                       />
-                      <View className="absolute right-3 top-4">
+                      <View className="absolute right-3 top-3">
                         <Search
                           size={SEARCH_ICON_SIZE}
                           color={SEARCH_ICON_COLOR}

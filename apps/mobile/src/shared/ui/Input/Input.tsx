@@ -81,7 +81,7 @@ const Input = <T extends FieldValues>(props: CustomInputPropsType<T>) => {
                 autoCapitalize={type === 'email' ? 'none' : 'sentences'}
                 secureTextEntry={type === 'password'}
                 className={[
-                  'block h-12 w-full rounded-md border border-[#f8f8f8] px-3 py-2 text-grayscale900',
+                  'block h-10 w-full rounded-md border border-[#f8f8f8] px-3 py-2 text-grayscale900',
                   fieldError ? 'border-2 border-red-500' : '',
                   className ?? '',
                 ].join(' ')}
