@@ -22,4 +22,5 @@ export const crewHandlers = [
   http.patch(`${BASE}/crews/:crewId/members/:targetMemberId/owner`, () =>
     HttpResponse.json({ status: 200, success: true }),
   ),
+  http.put(`${BASE}/crews/:crewId`, () => HttpResponse.json({ status: 200, success: true })),
 ];

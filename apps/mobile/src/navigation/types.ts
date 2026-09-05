@@ -21,6 +21,8 @@ export type RootStackParamList = {
   CrewHome: { crewId: number; crewName: string };
   /** 크루 관리 허브. canManage 인 사람만 크루 홈의 ⚙️ 로 들어온다. */
   CrewManage: { crewId: number; crewName: string };
+  /** 크루정보 수정. 관리 허브를 거쳐서만 들어온다 — canModify 인 사람만 보인다. */
+  CrewEdit: { crewId: number; crewName: string };
   /** 참가 신청자 목록. 관리 허브를 거쳐서만 들어온다. */
   CrewParticipants: { crewId: number; crewName: string };
   /** 크루원 목록. 관리 허브를 거쳐서만 들어온다. */

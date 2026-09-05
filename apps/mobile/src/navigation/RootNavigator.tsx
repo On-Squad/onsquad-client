@@ -7,6 +7,7 @@ import { AnnounceDetailScreen } from '../screens/announceDetail';
 import { AnnounceListScreen } from '../screens/announceList';
 import { CrewDetailScreen } from '../screens/crewDetail';
 import { CrewHomeScreen } from '../screens/crewHome';
+import { CrewEditScreen } from '../screens/crewEdit';
 import { CrewManageScreen } from '../screens/crewManage';
 import { CrewMembersScreen } from '../screens/crewMembers';
 import { CrewParticipantsScreen } from '../screens/crewParticipants';
@@ -60,6 +61,11 @@ export function RootNavigator() {
           component={CrewHomeScreen}
           // 상세에서 넘긴 이름을 헤더에 쓴다 — 홈 응답을 기다리지 않고 즉시 보인다.
           options={({ route }) => appHeaderOptions({ title: route.params.crewName })}
+        />
+        <Stack.Screen
+          name="CrewEdit"
+          component={CrewEditScreen}
+          options={appHeaderOptions({ title: '크루정보 수정' })}
         />
         <Stack.Screen
           name="CrewManage"

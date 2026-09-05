@@ -19,8 +19,8 @@ const DISABLED_OPACITY = 0.4;
 /**
  * 크루 관리 허브. 웹 `features/crew/manage/ui/CrewManageList` 의 미러.
  *
- * **줄 5개를 웹과 같이 그리되 크루정보 수정·크루 삭제는 아직 이관하지 않았다.**
- * 나머지를 지우지 않는 이유는 두 가지다 — 관리 화면의 전체 모양을 사용자가 알 수 있고,
+ * **줄 5개를 웹과 같이 그리되 크루 삭제는 아직 이관하지 않았다.**
+ * 지우지 않는 이유는 두 가지다 — 관리 화면의 전체 모양을 사용자가 알 수 있고,
  * 서버가 주는 카운트는 지금도 진짜라 보여줄 값이 있다.
  *
  * 비활성 줄은 `disabled` 로 **못 누르게** 한다. onPress 만 비우면 눌리는데 무반응이라
@@ -40,11 +40,14 @@ export function CrewManageContent({ route, navigation }: CrewManageContentProps)
       contentContainerClassName="gap-2 p-5"
     >
       {manage.states.canModify ? (
-        <View style={{ opacity: DISABLED_OPACITY }}>
-          <NavButton disabled>
-            <NavButtonLabel>크루정보 수정</NavButtonLabel>
-          </NavButton>
-        </View>
+        <NavButton
+          onPress={() => {
+            const target = resolveManageRow('crewInfo', { crewId, crewName });
+            if (target) navigation.navigate(target.screen, target.params);
+          }}
+        >
+          <NavButtonLabel>크루정보 수정</NavButtonLabel>
+        </NavButton>
       ) : null}
 
       <NavButton

@@ -47,11 +47,16 @@ describe('스쿼드 줄 전환', () => {
   });
 });
 
-describe('아직 이관하지 않은 비활성 줄', () => {
-  it('크루정보 수정 줄은 비활성이다 — null 을 돌려준다', () => {
-    expect(resolveManageRow('crewInfo', PARAMS)).toBeNull();
-  });
+describe('크루정보 수정 줄 전환', () => {
+  it('크루정보 수정 줄은 CrewEdit 화면으로 이동하고 crewId·crewName 이 그대로 전달된다', () => {
+    const target = resolveManageRow('crewInfo', PARAMS);
 
+    expect(target?.screen).toBe('CrewEdit');
+    expect(target?.params).toEqual(PARAMS);
+  });
+});
+
+describe('아직 이관하지 않은 비활성 줄', () => {
   it('크루 삭제 줄은 비활성이다 — null 을 돌려준다', () => {
     expect(resolveManageRow('crewDelete', PARAMS)).toBeNull();
   });
