@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text as RNText, View } from 'react-native';
+import { Pressable, ScrollView, Text as RNText, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { launchImageLibrary, type Asset } from 'react-native-image-picker';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -9,10 +8,11 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { crewCheckGetFetch } from '../../entities/crew/api/crewCheckGetFetch';
-import { addCrewSchema } from '../../features/crew/new/model/addCrewSchema';
+import { crewListGetFetch } from '../../entities/crew/api/crewListGetFetch';
+import { addCrewSchema, findCreatedCrewId, useAddCrewMutation } from '../../features/crew/new';
 import { HASH_TAG } from '../../shared/config/hashTag';
 
-import { ImagePlus, X } from 'lucide-react-native';
+import { ImagePlus } from 'lucide-react-native';
 
 import { Badge } from '../../shared/ui/Badge';
 import { BottomSheet } from '../../shared/ui/BottomSheet';
@@ -33,16 +33,11 @@ const ADD_IMAGE_ICON_COLOR = '#909090';
 
 const ADD_IMAGE_ICON_SIZE = 16;
 
-const REMOVE_IMAGE_ICON_COLOR = '#0F172A';
-
-const REMOVE_IMAGE_ICON_SIZE = 14;
-
 type AddCrewFormValues = z.infer<typeof addCrewSchema>;
 
 export function CrewNewScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const [isTagPickerOpen, setIsTagPickerOpen] = useState(false);
-  const [image, setImage] = useState<Asset | null>(null);
   const [nameChecked, setNameChecked] = useState(false);
 
   const formMethod = useForm<AddCrewFormValues>({
@@ -51,6 +46,8 @@ export function CrewNewScreen({ navigation }: Props) {
   });
 
   const { handleSubmit, watch, setValue, getValues } = formMethod;
+
+  const { mutate: addCrew, isPending } = useAddCrewMutation();
 
   const hashtags = watch('hashtags') ?? [];
   const watchedName = watch('name');
@@ -77,16 +74,6 @@ export function CrewNewScreen({ navigation }: Props) {
     }
   };
 
-  const pickImage = async () => {
-    const result = await launchImageLibrary({ mediaType: 'photo', selectionLimit: 1 });
-    const asset = result.assets?.[0];
-
-    if (asset) {
-      setImage(asset);
-      setValue('file', asset as unknown as File);
-    }
-  };
-
   const toggleTag = (tag: string) => {
     const next = hashtags.includes(tag)
       ? hashtags.filter((item) => item !== tag)
@@ -97,43 +84,62 @@ export function CrewNewScreen({ navigation }: Props) {
     setValue('hashtags', next, { shouldValidate: true });
   };
 
+  /**
+   * 개설 후 **만든 크루로 들어간다.**
+   *
+   * 개설 응답에 crewId 가 없어서(`RestResponse.created()` 가 `data` 를 빈 문자열로 준다)
+   * 이름으로 되찾는다. 크루 이름은 DB 유니크 제약이라 정확히 하나다.
+   *
+   * 못 찾아도 **크루는 이미 만들어졌다.** 성공 토스트는 그대로 띄우고 홈으로 보낸다 —
+   * 여기서 실패로 보이게 하면 다시 만들려다 중복 이름으로 막히는 흐름이 된다.
+   */
+  const goToCreatedCrew = async (crewName: string) => {
+    try {
+      const res = await crewListGetFetch({ crewName, size: 10, page: 1 });
+      const crewId = findCreatedCrewId({ results: res.data.data.results, crewName });
+
+      if (crewId === undefined) {
+        navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
+
+        return;
+      }
+
+      // 뒤로가기로 개설 폼에 돌아오면 안 된다 — 스택을 홈 + 크루 상세 두 장으로 다시 세운다.
+      navigation.reset({
+        index: 1,
+        routes: [{ name: 'MainTabs' }, { name: 'CrewDetail', params: { crewId, crewName } }],
+      });
+    } catch {
+      navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
+    }
+  };
+
   const onSubmit = handleSubmit((values) => {
-    // Task 4 에서 실제 제출 경로를 확인한다. 지금은 검증 통과 여부만 본다.
-    toast(`검증 통과 — ${values.name} / 해시태그 ${values.hashtags.length}개`);
-    navigation.goBack();
+    // 콜백을 훅의 `options` 로 넘기면 실패 토스트가 통째로 대체된다 — mutate 의 두 번째 인자로 준다.
+    addCrew(values, {
+      onSuccess: () => {
+        toast('크루 생성에 성공했어요.');
+        void goToCreatedCrew(values.name);
+      },
+    });
   });
 
   return (
     <FormProvider {...formMethod}>
       {/* 하단 제스처 바에 마지막 버튼이 가리지 않게 safe-area 를 더한다(실측). */}
       <ScrollView className="flex-1 bg-white" contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 20 }}>
-        {/* 웹 CrewForm 과 같다 — 라벨 + h-[120px] 흰 박스에 연한 테두리, 안에 아이콘+문구.
-            이미지가 있으면 꽉 채우고 우상단에 삭제 버튼을 올린다. */}
+        {/* 웹 CrewForm 과 같은 자리·같은 크기(h-[120px])지만 **비활성**이다.
+            대표이미지는 S3 도입 때 한 번에 붙인다 — 지금 고르게 두면 제출에 안 실려
+            아무 말 없이 사라진다. 되는 것처럼 보이는 것보다 못 하는 편이 낫다. */}
         <View>
           <RNText className="mb-2 font-bold text-grayscale800">대표이미지</RNText>
 
-          <View className="relative h-[120px] w-full items-center justify-center overflow-hidden rounded-lg border border-[#f8f8f8] bg-white">
-            {image?.uri ? (
-              <>
-                <Image source={{ uri: image.uri }} className="h-full w-full" resizeMode="cover" />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="이미지 삭제"
-                  onPress={() => {
-                    setImage(null);
-                    setValue('file', undefined);
-                  }}
-                  className="absolute right-2 top-2 h-6 w-6 items-center justify-center rounded-full bg-white/90"
-                >
-                  <X size={REMOVE_IMAGE_ICON_SIZE} color={REMOVE_IMAGE_ICON_COLOR} />
-                </Pressable>
-              </>
-            ) : (
-              <Pressable onPress={pickImage} className="flex-row items-center gap-2">
-                <ImagePlus size={ADD_IMAGE_ICON_SIZE} color={ADD_IMAGE_ICON_COLOR} />
-                <RNText className="text-grayscale500">대표이미지 등록</RNText>
-              </Pressable>
-            )}
+          <View className="h-[120px] w-full items-center justify-center rounded-lg border border-[#f8f8f8] bg-grayscale100">
+            <View className="flex-row items-center gap-2 opacity-40">
+              <ImagePlus size={ADD_IMAGE_ICON_SIZE} color={ADD_IMAGE_ICON_COLOR} />
+              <RNText className="text-grayscale500">대표이미지 등록</RNText>
+            </View>
+            <RNText className="mt-1 text-xs text-grayscale500">곧 지원할 예정이에요.</RNText>
           </View>
         </View>
 
@@ -204,7 +210,8 @@ export function CrewNewScreen({ navigation }: Props) {
           <Input<AddCrewFormValues> name="kakaoLink" type="text" label="오픈카톡" placeholder="크루 소통방 링크를 입력해주세요." />
         </View>
 
-        <Button className="mt-6" onPress={onSubmit}>
+        {/* isLoading 이면 Button 이 스스로 disabled 가 된다 — 연타로 크루가 두 개 만들어지지 않는다. */}
+        <Button className="mt-6" isLoading={isPending} onPress={onSubmit}>
           <Text.base className="font-semibold text-white">크루 개설하기</Text.base>
         </Button>
 
