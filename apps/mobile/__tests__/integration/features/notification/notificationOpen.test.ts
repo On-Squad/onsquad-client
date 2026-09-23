@@ -1,22 +1,14 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { notificationQueries } from '../../../../src/entities/notification/api/notification.queries';
 import { useReadNotificationMutation } from '../../../../src/entities/notification/api/useReadNotificationMutation';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
 
 const makeUnreadItem = (id: number) => ({
   id,
@@ -38,9 +30,7 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
       }),
     );
 
-    const { result } = renderHook(() => useReadNotificationMutation(), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useReadNotificationMutation());
 
     result.current.mutate(makeUnreadItem(7).id);
 
@@ -55,9 +45,7 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
       ),
     );
 
-    const { result } = renderHook(() => useReadNotificationMutation(), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useReadNotificationMutation());
 
     expect(() => result.current.mutate(99)).not.toThrow();
 
@@ -88,13 +76,10 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         list: useInfiniteQuery(notificationQueries.infiniteList()),
         read: useReadNotificationMutation(),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(listRequestCount).toBe(1));
 
@@ -121,10 +106,7 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

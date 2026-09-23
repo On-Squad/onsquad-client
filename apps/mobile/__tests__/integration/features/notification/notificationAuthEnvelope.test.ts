@@ -1,21 +1,14 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { type ReactNode, createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { notificationQueries } from '../../../../src/entities/notification';
 import { registerSessionRefresh } from '../../../../src/shared/lib/auth/sessionRefresh';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 /**
  * 실제 응답 봉투의 모양. 성공이면 `data`, 실패면 `error` 가 온다 — **둘 다 선택적이다.**
@@ -75,9 +68,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
     );
     registerSessionRefresh(() => Promise.resolve(true));
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.data?.pages[0].data.results).toHaveLength(1));
     expect(result.current.isError).toBe(false);
@@ -89,9 +80,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
       http.get(`${BASE}/members/me/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     // 봉투를 벗기다 undefined 를 읽으면 TypeError 가 난다. 그건 폴백이 아니라 빨간 화면이다.
@@ -104,9 +93,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
       http.get(`${BASE}/members/me/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
     );
 
-    const { result } = renderHook(() => useQuery(notificationQueries.badge()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useQuery(notificationQueries.badge()));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).not.toBeInstanceOf(TypeError);

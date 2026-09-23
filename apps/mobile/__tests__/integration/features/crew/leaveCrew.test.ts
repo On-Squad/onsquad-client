@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useLeaveCrewMutation } from '../../../../src/features/crew/detail/model/useLeaveCrewMutation';
@@ -9,16 +8,9 @@ import { apiFetch } from '../../../../src/shared/api/common';
 import type { ResponseModel } from '../../../../src/shared/api/model';
 import { setMutationErrorPresenter } from '../../../../src/shared/lib/queries/mutationErrorPresenter';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 describe('크루 나가기', () => {
   // presenter 는 모듈 전역이라 테스트 사이에 새어나간다.
@@ -41,9 +33,7 @@ describe('크루 나가기', () => {
       }),
     );
 
-    const { result } = renderHook(() => useLeaveCrewMutation({ crewId: 42 }), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useLeaveCrewMutation({ crewId: 42 }));
 
     result.current.mutate(undefined);
 
@@ -69,16 +59,13 @@ describe('크루 나가기', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         detail: useQuery({
           queryKey: ['crew', 'detail', 42],
           queryFn: () => apiFetch.get<ResponseModel>('/crews/42'),
         }),
         leave: useLeaveCrewMutation({ crewId: 42 }),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(detailRequestCount).toBe(1));
 
@@ -98,9 +85,7 @@ describe('크루 나가기', () => {
       ),
     );
 
-    const { result } = renderHook(() => useLeaveCrewMutation({ crewId: 42 }), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useLeaveCrewMutation({ crewId: 42 }));
 
     result.current.mutate(undefined);
 

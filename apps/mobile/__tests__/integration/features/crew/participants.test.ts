@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { crewQueries } from '../../../../src/entities/crew/api/crew.queries';
@@ -9,16 +8,9 @@ import { useAcceptCrewRequestMutation } from '../../../../src/features/crew/mana
 import { useRejectCrewRequestMutation } from '../../../../src/features/crew/manage/participants/model/useRejectCrewRequestMutation';
 import { setMutationErrorPresenter } from '../../../../src/shared/lib/queries/mutationErrorPresenter';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 /**
  * 수락과 거절은 **경로가 완전히 같고 메서드만 다르다**
@@ -63,9 +55,7 @@ describe('참가 신청 수락과 거절', () => {
   it('수락하면 지목한 신청자 한 명만 수락된다', async () => {
     const decisions = recordDecisions();
 
-    const { result } = renderHook(() => useAcceptCrewRequestMutation(42), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useAcceptCrewRequestMutation(42));
 
     result.current.mutate(1001);
 
@@ -80,9 +70,7 @@ describe('참가 신청 수락과 거절', () => {
   it('거절하면 지목한 신청자 한 명만 거절된다', async () => {
     const decisions = recordDecisions();
 
-    const { result } = renderHook(() => useRejectCrewRequestMutation(42), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useRejectCrewRequestMutation(42));
 
     result.current.mutate(2002);
 
@@ -108,15 +96,12 @@ describe('참가 신청 수락과 거절', () => {
       }),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         // **실제 쿼리 팩토리를 쓴다.** 손으로 쓴 키를 쓰면 팩토리의 키 모양이
         // 바뀌어도 테스트가 통과해 무효화가 끊긴 것을 못 잡는다.
         participants: useQuery(crewQueries.participants({ crewId: 42 })),
         accept: useAcceptCrewRequestMutation(42),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(participantsRequestCount).toBe(1));
 
@@ -136,9 +121,7 @@ describe('참가 신청 수락과 거절', () => {
       ),
     );
 
-    const { result } = renderHook(() => useAcceptCrewRequestMutation(42), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useAcceptCrewRequestMutation(42));
 
     result.current.mutate(1001);
 

@@ -1,23 +1,15 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { crewQueries } from '../../../../src/entities/crew/api/crew.queries';
 import { useDelegateCrewOwnerMutation } from '../../../../src/features/crew/manage/members/model/useDelegateCrewOwnerMutation';
 import { useKickCrewMemberMutation } from '../../../../src/features/crew/manage/members/model/useKickCrewMemberMutation';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 const makeMember = (id: number) => ({
   states: { isMe: false, canKick: true, canDelegateOwner: true },
@@ -51,10 +43,7 @@ describe('크루원 강퇴 뮤테이션', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useKickCrewMemberMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useKickCrewMemberMutation(99));
 
     await act(() => result.current.mutate(42));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -77,14 +66,10 @@ describe('크루원 강퇴 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         members: useInfiniteQuery(crewQueries.members({ crewId: 99 })),
         kick: useKickCrewMemberMutation(99),
-      }),
-      { wrapper: createWrapper(queryClient) },
-    );
+      }));
 
     await waitFor(() => expect(membersRequestCount).toBe(1));
 
@@ -105,14 +90,10 @@ describe('크루원 강퇴 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         manage: useQuery(crewQueries.manage({ crewId: 99 })),
         kick: useKickCrewMemberMutation(99),
-      }),
-      { wrapper: createWrapper(queryClient) },
-    );
+      }));
 
     await waitFor(() => expect(manageRequestCount).toBe(1));
 
@@ -134,10 +115,7 @@ describe('크루원 강퇴 뮤테이션', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
-    renderHook(() => useKickCrewMemberMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    renderHookWithProviders(() => useKickCrewMemberMutation(99));
 
     // mutate() 를 호출하지 않는다 — 취소한 것과 동일한 상태
     expect(receivedRequests).toHaveLength(0);
@@ -154,10 +132,7 @@ describe('크루원 강퇴 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useKickCrewMemberMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useKickCrewMemberMutation(99));
 
     await act(() => result.current.mutate(2));
     await waitFor(() => expect(result.current.isError).toBe(true));
@@ -178,10 +153,7 @@ describe('크루장 위임 뮤테이션', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useDelegateCrewOwnerMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useDelegateCrewOwnerMutation(99));
 
     await act(() => result.current.mutate(42));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -204,14 +176,10 @@ describe('크루장 위임 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         members: useInfiniteQuery(crewQueries.members({ crewId: 99 })),
         delegate: useDelegateCrewOwnerMutation(99),
-      }),
-      { wrapper: createWrapper(queryClient) },
-    );
+      }));
 
     await waitFor(() => expect(membersRequestCount).toBe(1));
 
@@ -236,14 +204,10 @@ describe('크루장 위임 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         manage: useQuery(crewQueries.manage({ crewId: 99 })),
         delegate: useDelegateCrewOwnerMutation(99),
-      }),
-      { wrapper: createWrapper(queryClient) },
-    );
+      }));
 
     await waitFor(() => expect(manageRequestCount).toBe(1));
 
@@ -261,10 +225,7 @@ describe('크루장 위임 뮤테이션', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
-    renderHook(() => useDelegateCrewOwnerMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    renderHookWithProviders(() => useDelegateCrewOwnerMutation(99));
 
     expect(receivedRequests).toHaveLength(0);
   });
@@ -280,10 +241,7 @@ describe('크루장 위임 뮤테이션', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useDelegateCrewOwnerMutation(99), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useDelegateCrewOwnerMutation(99));
 
     await act(() => result.current.mutate(2));
     await waitFor(() => expect(result.current.isError).toBe(true));

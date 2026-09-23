@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { notificationQueries } from '../../../../src/entities/notification/api/notification.queries';
@@ -10,16 +9,9 @@ import { useReadNotificationMutation } from '../../../../src/entities/notificati
 import { apiFetch } from '../../../../src/shared/api/common';
 import type { ResponseModel } from '../../../../src/shared/api/model';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
 
 const makeItem = (id: number) => ({
   id,
@@ -51,9 +43,7 @@ describe('알림 목록 무한 쿼리', () => {
       ),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(true);
@@ -79,9 +69,7 @@ describe('알림 목록 무한 쿼리', () => {
       ),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(false);
@@ -90,9 +78,7 @@ describe('알림 목록 무한 쿼리', () => {
   it('빈 목록을 받으면 다음 페이지가 없다', async () => {
     // 기본 핸들러(results:[])가 응답
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(false);
@@ -111,9 +97,7 @@ describe('알림 읽음 처리', () => {
       }),
     );
 
-    const { result } = renderHook(() => useReadNotificationMutation(), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useReadNotificationMutation());
 
     result.current.mutate(42);
 
@@ -138,16 +122,13 @@ describe('알림 읽음 처리', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         list: useQuery({
           queryKey: notificationQueries.root(),
           queryFn: () => apiFetch.get<ResponseModel>('/members/me/notifications'),
         }),
         read: useReadNotificationMutation(),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(listRequestCount).toBe(1));
 
@@ -168,9 +149,7 @@ describe('알림 모두 읽음', () => {
       }),
     );
 
-    const { result } = renderHook(() => useReadAllNotificationMutation(), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useReadAllNotificationMutation());
 
     result.current.mutate();
 
@@ -195,16 +174,13 @@ describe('알림 모두 읽음', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         list: useQuery({
           queryKey: notificationQueries.root(),
           queryFn: () => apiFetch.get<ResponseModel>('/members/me/notifications'),
         }),
         readAll: useReadAllNotificationMutation(),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(listRequestCount).toBe(1));
 

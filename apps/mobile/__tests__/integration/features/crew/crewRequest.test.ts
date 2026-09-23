@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { useCancelRequestMutation } from '../../../../src/features/crew/detail/model/useCancelRequestMutation';
@@ -9,16 +8,9 @@ import { useCrewRequestMutation } from '../../../../src/features/crew/detail/mod
 import { apiFetch } from '../../../../src/shared/api/common';
 import type { ResponseModel } from '../../../../src/shared/api/model';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 describe('크루 가입 신청', () => {
   it('신청하면 그 크루의 신청 접수 경로로 요청이 나간다', async () => {
@@ -32,9 +24,7 @@ describe('크루 가입 신청', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCrewRequestMutation({ crewId: 42 }), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useCrewRequestMutation({ crewId: 42 }));
 
     result.current.mutate(42);
 
@@ -58,16 +48,13 @@ describe('크루 가입 신청', () => {
       http.post(`${BASE}/crews/42/requests`, () => HttpResponse.json({ status: 200, success: true })),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         detail: useQuery({
           queryKey: ['crew', 'detail', 42],
           queryFn: () => apiFetch.get<ResponseModel>('/crews/42'),
         }),
         request: useCrewRequestMutation({ crewId: 42 }),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(detailRequestCount).toBe(1));
 
@@ -89,9 +76,7 @@ describe('크루 가입 신청 취소', () => {
       }),
     );
 
-    const { result } = renderHook(() => useCancelRequestMutation({ crewId: 42 }), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useCancelRequestMutation({ crewId: 42 }));
 
     result.current.mutate(42);
 
@@ -113,16 +98,13 @@ describe('크루 가입 신청 취소', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         detail: useQuery({
           queryKey: ['crew', 'detail', 42],
           queryFn: () => apiFetch.get<ResponseModel>('/crews/42'),
         }),
         cancel: useCancelRequestMutation({ crewId: 42 }),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(detailRequestCount).toBe(1));
 

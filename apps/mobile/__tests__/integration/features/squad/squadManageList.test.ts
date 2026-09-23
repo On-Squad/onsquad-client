@@ -1,20 +1,13 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { type ReactNode, createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { squadQueries } from '../../../../src/entities/squad';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 /**
  * 실제 응답 봉투의 모양. 성공이면 `data`, 실패면 `error` 가 온다 — **둘 다 선택적이다.**
@@ -101,9 +94,7 @@ describe('스쿼드 관리 목록을 받을 때', () => {
     // 스쿼드 8개 · 페이지당 5개 → 1페이지 5개, 2페이지 3개.
     serveOneIndexedPages(8);
 
-    const { result } = renderHook(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -129,9 +120,7 @@ describe('스쿼드 관리 목록을 받을 때', () => {
   it('HTTP 200 으로 온 에러 봉투를 삼키지 않고 경계까지 던진다', async () => {
     serveEnvelopeFailure('CRM001', '사용자가 크루에 속해있지 않습니다.');
 
-    const { result } = renderHook(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
@@ -154,9 +143,7 @@ describe('더보기 경계', () => {
   it('총 7건이면 한 번 더 받고 끝난다 — 2페이지가 5개를 못 채우므로 더보기가 사라진다', async () => {
     const requestedPages = serveOneIndexedPages(7);
 
-    const { result } = renderHook(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(true);
@@ -172,9 +159,7 @@ describe('더보기 경계', () => {
   it('총 10건이면 2페이지를 다 받고도 더보기가 남고, 빈 3페이지를 받고서야 사라진다', async () => {
     const requestedPages = serveOneIndexedPages(10);
 
-    const { result } = renderHook(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(squadQueries.manageList({ crewId: 1 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

@@ -1,22 +1,15 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { type ReactNode, createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { crewQueries } from '../../../../src/entities/crew/api/crew.queries';
 import { notificationQueries } from '../../../../src/entities/notification/api/notification.queries';
 import { refreshNotifications } from '../../../../src/screens/notification/refreshNotifications';
 import { server } from '../../../setup/msw/server';
+import { createTestQueryClient, renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 const makeNotification = (id: number, read: boolean) => ({
   id,
@@ -51,12 +44,9 @@ describe('알림 화면 재진입 시 동기화', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
+    const queryClient = createTestQueryClient();
 
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper(queryClient) },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()), { queryClient });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requestCount).toBe(1);
@@ -75,12 +65,9 @@ describe('알림 화면 재진입 시 동기화', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
+    const queryClient = createTestQueryClient();
 
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper(queryClient) },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()), { queryClient });
 
     await waitFor(() =>
       expect(result.current.data?.pages[0].data.results[0].read).toBe(false),
@@ -111,12 +98,9 @@ describe('알림 화면 재진입 시 동기화', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
+    const queryClient = createTestQueryClient();
 
-    const { result } = renderHook(
-      () => useQuery(crewQueries.list()),
-      { wrapper: createWrapper(queryClient) },
-    );
+    const { result } = renderHookWithProviders(() => useQuery(crewQueries.list()), { queryClient });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const fetchedAt = result.current.dataUpdatedAt;
@@ -145,12 +129,9 @@ describe('알림 화면 재진입 시 동기화', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
+    const queryClient = createTestQueryClient();
 
-    const { result } = renderHook(
-      () => useQuery(crewQueries.detail({ crewId: 1 })),
-      { wrapper: createWrapper(queryClient) },
-    );
+    const { result } = renderHookWithProviders(() => useQuery(crewQueries.detail({ crewId: 1 })), { queryClient });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const fetchedAt = result.current.dataUpdatedAt;

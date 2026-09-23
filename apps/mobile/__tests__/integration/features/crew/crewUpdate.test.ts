@@ -1,22 +1,14 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { crewQueries } from '../../../../src/entities/crew/api/crew.queries';
 import { useUpdateCrewMutation } from '../../../../src/features/crew/edit/model/useUpdateCrewMutation';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 const updateParams = {
   name: '수정된 크루명',
@@ -41,10 +33,7 @@ describe('크루 정보 수정', () => {
       }),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useUpdateCrewMutation({ crewId: 99 }), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useUpdateCrewMutation({ crewId: 99 }));
 
     await act(() => result.current.mutate(updateParams));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -73,14 +62,10 @@ describe('크루 정보 수정', () => {
       http.put(`${BASE}/crews/99`, () => HttpResponse.json({ status: 200, success: true })),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         detail: useQuery(crewQueries.detail({ crewId: 99 })),
         update: useUpdateCrewMutation({ crewId: 99 }),
-      }),
-      { wrapper: createWrapper(queryClient) },
-    );
+      }));
 
     await waitFor(() => expect(detailRequestCount).toBe(1));
 
@@ -99,10 +84,7 @@ describe('크루 정보 수정', () => {
       ),
     );
 
-    const queryClient = createQueryClient();
-    const { result } = renderHook(() => useUpdateCrewMutation({ crewId: 99 }), {
-      wrapper: createWrapper(queryClient),
-    });
+    const { result } = renderHookWithProviders(() => useUpdateCrewMutation({ crewId: 99 }));
 
     await act(() => result.current.mutate(updateParams));
     await waitFor(() => expect(result.current.isError).toBe(true));

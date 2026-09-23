@@ -1,7 +1,6 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { apiFetch } from '../../../src/shared/api/common';
@@ -9,17 +8,9 @@ import type { ResponseModel } from '../../../src/shared/api/model';
 import { setMutationErrorPresenter } from '../../../src/shared/lib/queries/mutationErrorPresenter';
 import { useApiMutation } from '../../../src/shared/lib/queries/useApiMutation';
 import { server } from '../../setup/msw/server';
+import { renderHookWithProviders } from '../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-/** 재시도가 켜져 있으면 에러 케이스가 기다리다 타임아웃 난다. */
-const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 describe('변경 요청의 실패와 성공을 사용자에게 알리는 방식', () => {
   let shownMessages: string[];
@@ -40,10 +31,7 @@ describe('변경 요청의 실패와 성공을 사용자에게 알리는 방식'
       ),
     );
 
-    const { result } = renderHook(
-      () => useApiMutation({ fetcher: () => apiFetch.post<ResponseModel>('/crews/1/requests') }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+    const { result } = renderHookWithProviders(() => useApiMutation({ fetcher: () => apiFetch.post<ResponseModel>('/crews/1/requests') }));
 
     result.current.mutate(undefined);
 
@@ -62,10 +50,7 @@ describe('변경 요청의 실패와 성공을 사용자에게 알리는 방식'
       ),
     );
 
-    const { result } = renderHook(
-      () => useApiMutation({ fetcher: () => apiFetch.post<ResponseModel>('/crews/1/requests') }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+    const { result } = renderHookWithProviders(() => useApiMutation({ fetcher: () => apiFetch.post<ResponseModel>('/crews/1/requests') }));
 
     result.current.mutate(undefined);
 
@@ -87,16 +72,13 @@ describe('변경 요청의 실패와 성공을 사용자에게 알리는 방식'
 
     // `invalidateQueries` 는 **구독자가 있는 쿼리만** 다시 부른다.
     // 캐시에만 넣어두면 재요청이 일어나지 않는다 — 화면이 열려 있는 상황을 만들어야 한다.
-    const { result } = renderHook(
-      () => ({
+    const { result } = renderHookWithProviders(() => ({
         detail: useQuery({ queryKey: ['crew', 'detail', 1], queryFn: () => apiFetch.get<ResponseModel>('/crews/1') }),
         request: useApiMutation({
           fetcher: () => apiFetch.post<ResponseModel>('/crews/1/requests'),
           invalidateKeys: [['crew', 'detail', 1]],
         }),
-      }),
-      { wrapper: createWrapper(createQueryClient()) },
-    );
+      }));
 
     await waitFor(() => expect(detailRequestCount).toBe(1));
 

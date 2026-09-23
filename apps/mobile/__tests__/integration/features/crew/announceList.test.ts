@@ -1,20 +1,13 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { createElement, type ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { crewQueries } from '../../../../src/entities/crew/api/crew.queries';
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../utils/renderHookWithProviders';
 
 const BASE = 'http://localhost:8080/api';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 const announcePayload = (title: string) => ({
   status: 200,
@@ -55,9 +48,7 @@ describe('크루 공지 목록', () => {
   it('목록 화면에 들어가면 지금 보고 있는 크루의 공지를 조회한다', async () => {
     const requestedPaths = recordAnnounceRequests();
 
-    renderHook(() => useQuery(crewQueries.announceList({ crewId: 42 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    renderHookWithProviders(() => useQuery(crewQueries.announceList({ crewId: 42 })));
 
     await waitFor(() => expect(requestedPaths).toHaveLength(1));
     expect(requestedPaths[0]).toBe('/api/crews/42/announces');
@@ -65,12 +56,11 @@ describe('크루 공지 목록', () => {
 
   it('다른 크루의 목록으로 들어가면 그 크루의 공지를 새로 조회한다', async () => {
     const requestedPaths = recordAnnounceRequests();
-    const queryClient = createQueryClient();
 
-    const { rerender } = renderHook(({ crewId }: { crewId: number }) => useQuery(crewQueries.announceList({ crewId })), {
-      wrapper: createWrapper(queryClient),
-      initialProps: { crewId: 42 },
-    });
+    const { rerender } = renderHookWithProviders(
+      ({ crewId }: { crewId: number }) => useQuery(crewQueries.announceList({ crewId })),
+      { initialProps: { crewId: 42 } },
+    );
 
     await waitFor(() => expect(requestedPaths).toHaveLength(1));
 
@@ -84,9 +74,7 @@ describe('크루 공지 목록', () => {
   it('서버가 내려준 공지 제목이 목록에 실린다', async () => {
     recordAnnounceRequests();
 
-    const { result } = renderHook(() => useQuery(crewQueries.announceList({ crewId: 42 })), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useQuery(crewQueries.announceList({ crewId: 42 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.data.announces[0].title).toBe('42번 크루 공지');
