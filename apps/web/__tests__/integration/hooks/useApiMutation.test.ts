@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ApiResponse } from '@/shared/api/common';
@@ -6,7 +6,7 @@ import { ErrorCode, type ResponseModel } from '@/shared/api/model';
 import { type MutationErrorPresenter, setMutationErrorPresenter } from '@/shared/lib/queries/mutationErrorPresenter';
 import { useApiMutation } from '@/shared/lib/queries/useApiMutation';
 
-import { createWrapper } from '../utils/wrapper';
+import { renderHookWithProviders } from '../../utils/renderWithProviders';
 
 afterEach(() => {
   // 모듈 스코프 presenter 를 기본값(no-op)으로 되돌려 다음 테스트로 새는 것을 막는다.
@@ -25,9 +25,7 @@ describe('useApiMutation', () => {
       }),
     );
 
-    const { result } = renderHook(() => useApiMutation<ResponseModel, never[]>({ fetcher }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useApiMutation<ResponseModel, never[]>({ fetcher }));
 
     await act(async () => {
       result.current.mutate();
@@ -50,9 +48,7 @@ describe('useApiMutation', () => {
       }),
     );
 
-    const { result } = renderHook(() => useApiMutation<ResponseModel, never[]>({ fetcher }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useApiMutation<ResponseModel, never[]>({ fetcher }));
 
     await act(async () => {
       result.current.mutate();
@@ -74,9 +70,7 @@ describe('useApiMutation', () => {
       }),
     );
 
-    const { result } = renderHook(() => useApiMutation<ResponseModel, never[]>({ fetcher }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useApiMutation<ResponseModel, never[]>({ fetcher }));
 
     await act(async () => {
       result.current.mutate();

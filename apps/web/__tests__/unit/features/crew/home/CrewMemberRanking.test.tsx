@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import { CrewMemberRanking } from '@/features/crew/home/ui/CrewMemberRanking';
 
@@ -42,13 +44,13 @@ const makeMembers = () => [
 
 describe('CrewMemberRanking', () => {
   it('"크루원 활동 랭킹" 타이틀이 렌더링된다', () => {
-    render(<CrewMemberRanking members={makeMembers()} />);
+    renderWithProviders(<CrewMemberRanking members={makeMembers()} />);
 
     expect(screen.getByText('크루원 활동 랭킹')).toBeDefined();
   });
 
   it('members가 있을 때 순위와 nickname이 렌더링된다', () => {
-    render(<CrewMemberRanking members={makeMembers()} />);
+    renderWithProviders(<CrewMemberRanking members={makeMembers()} />);
 
     expect(screen.getByText('1위')).toBeDefined();
     expect(screen.getByText('2위')).toBeDefined();
@@ -59,19 +61,19 @@ describe('CrewMemberRanking', () => {
   });
 
   it('members가 undefined일 때 "등록된 크루원이 없어요."가 렌더링된다', () => {
-    render(<CrewMemberRanking members={undefined} />);
+    renderWithProviders(<CrewMemberRanking members={undefined} />);
 
     expect(screen.getByText('등록된 크루원이 없어요.')).toBeDefined();
   });
 
   it('members가 빈 배열일 때 "등록된 크루원이 없어요."가 렌더링된다', () => {
-    render(<CrewMemberRanking members={[]} />);
+    renderWithProviders(<CrewMemberRanking members={[]} />);
 
     expect(screen.getByText('등록된 크루원이 없어요.')).toBeDefined();
   });
 
   it('"랭킹 더보기" 버튼이 렌더링된다', () => {
-    render(<CrewMemberRanking members={makeMembers()} />);
+    renderWithProviders(<CrewMemberRanking members={makeMembers()} />);
 
     expect(screen.getByText('랭킹 더보기')).toBeDefined();
   });

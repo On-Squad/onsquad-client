@@ -1,5 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '../../../../../utils/renderWithProviders';
 
 import CrewMemberProfileSheet from '@/features/crew/manage/members/ui/CrewMemberProfileSheet';
 
@@ -34,25 +36,25 @@ const makeItem = (overrides?: Partial<CrewMemberItem['member']>): CrewMemberItem
 
 describe('CrewMemberProfileSheet', () => {
   it('member.nickname이 화면에 표시된다', () => {
-    render(<CrewMemberProfileSheet item={makeItem({ nickname: '홍길동' })} isOpen={true} onClose={vi.fn()} />);
+    renderWithProviders(<CrewMemberProfileSheet item={makeItem({ nickname: '홍길동' })} isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText('홍길동')).toBeDefined();
   });
 
   it('member.introduce가 화면에 표시된다', () => {
-    render(<CrewMemberProfileSheet item={makeItem({ introduce: '자기소개입니다' })} isOpen={true} onClose={vi.fn()} />);
+    renderWithProviders(<CrewMemberProfileSheet item={makeItem({ introduce: '자기소개입니다' })} isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText('자기소개입니다')).toBeDefined();
   });
 
   it('member.mbti가 빈 문자열이면 "신비주의"가 표시된다', () => {
-    render(<CrewMemberProfileSheet item={makeItem({ mbti: '' })} isOpen={true} onClose={vi.fn()} />);
+    renderWithProviders(<CrewMemberProfileSheet item={makeItem({ mbti: '' })} isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText('신비주의')).toBeDefined();
   });
 
   it('member.mbti가 "INFP"이면 "INFP"가 표시된다', () => {
-    render(<CrewMemberProfileSheet item={makeItem({ mbti: 'INFP' })} isOpen={true} onClose={vi.fn()} />);
+    renderWithProviders(<CrewMemberProfileSheet item={makeItem({ mbti: 'INFP' })} isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText('INFP')).toBeDefined();
   });

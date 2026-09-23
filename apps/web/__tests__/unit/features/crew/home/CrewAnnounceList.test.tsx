@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import { CrewAnnounceList } from '@/features/crew/home/ui/CrewAnnounceList';
 import type { Mbti } from '@/shared/api/model';
@@ -78,31 +80,31 @@ const makeAnnounce = (overrides?: Partial<AnnounceItem>): AnnounceItem => ({
 
 describe('CrewAnnounceList', () => {
   it('"공지사항" 타이틀이 렌더링된다', () => {
-    render(<CrewAnnounceList announces={[makeAnnounce()]} />);
+    renderWithProviders(<CrewAnnounceList announces={[makeAnnounce()]} />);
 
     expect(screen.getByText('공지사항')).toBeDefined();
   });
 
   it('announces가 있을 때 title이 렌더링된다', () => {
-    render(<CrewAnnounceList announces={[makeAnnounce({ title: '중요 공지' })]} />);
+    renderWithProviders(<CrewAnnounceList announces={[makeAnnounce({ title: '중요 공지' })]} />);
 
     expect(screen.getByText('중요 공지')).toBeDefined();
   });
 
   it('announces가 빈 배열일 때 "등록된 공지사항이 없어요."가 렌더링된다', () => {
-    render(<CrewAnnounceList announces={[]} />);
+    renderWithProviders(<CrewAnnounceList announces={[]} />);
 
     expect(screen.getByText('등록된 공지사항이 없어요.')).toBeDefined();
   });
 
   it('announces가 undefined일 때 "등록된 공지사항이 없어요."가 렌더링된다', () => {
-    render(<CrewAnnounceList announces={undefined} />);
+    renderWithProviders(<CrewAnnounceList announces={undefined} />);
 
     expect(screen.getByText('등록된 공지사항이 없어요.')).toBeDefined();
   });
 
   it('writer.nickname이 렌더링된다', () => {
-    render(<CrewAnnounceList announces={[makeAnnounce({ writer: { id: 10, nickname: '김달리기', introduce: '소개', mbti: 'ENTP' } })]} />);
+    renderWithProviders(<CrewAnnounceList announces={[makeAnnounce({ writer: { id: 10, nickname: '김달리기', introduce: '소개', mbti: 'ENTP' } })]} />);
 
     expect(screen.getByText('김달리기')).toBeDefined();
   });

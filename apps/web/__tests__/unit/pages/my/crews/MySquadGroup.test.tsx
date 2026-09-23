@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { MySquadParticipantGroup } from '@/entities/member';
 
@@ -62,25 +64,25 @@ const mockGroup: MySquadParticipantGroup = {
 
 describe('MySquadGroup', () => {
   it('crew.name "테스트 크루" 텍스트가 렌더링된다', () => {
-    render(<MySquadGroup group={mockGroup} />);
+    renderWithProviders(<MySquadGroup group={mockGroup} />);
 
     expect(screen.getByText('테스트 크루')).toBeDefined();
   });
 
   it('squad.title "테스트 스쿼드" 텍스트가 렌더링된다', () => {
-    render(<MySquadGroup group={mockGroup} />);
+    renderWithProviders(<MySquadGroup group={mockGroup} />);
 
     expect(screen.getByText('테스트 스쿼드')).toBeDefined();
   });
 
   it('현재 인원(capacity - remain)/capacity "3/10 명" 텍스트가 렌더링된다', () => {
-    render(<MySquadGroup group={mockGroup} />);
+    renderWithProviders(<MySquadGroup group={mockGroup} />);
 
     expect(screen.getByText('3/10 명')).toBeDefined();
   });
 
   it('squad.kakaoLink가 있을 때 "오픈채팅" 버튼이 렌더링된다', () => {
-    render(<MySquadGroup group={mockGroup} />);
+    renderWithProviders(<MySquadGroup group={mockGroup} />);
 
     expect(screen.getByRole('button', { name: '오픈채팅' })).toBeDefined();
   });
@@ -101,7 +103,7 @@ describe('MySquadGroup', () => {
         ],
       },
     };
-    render(<MySquadGroup group={groupWithoutKakao} />);
+    renderWithProviders(<MySquadGroup group={groupWithoutKakao} />);
 
     expect(screen.queryByRole('button', { name: '오픈채팅' })).toBeNull();
   });

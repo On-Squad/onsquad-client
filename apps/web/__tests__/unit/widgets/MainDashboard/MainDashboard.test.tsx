@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import MainDashboard from '@/widgets/MainDashboard/MainDashboard';
 
@@ -23,13 +25,13 @@ vi.mock('@/shared/ui/Text', () => ({
 
 describe('MainDashboard', () => {
   it('"크루에 합류하기" heading이 렌더링된다', () => {
-    render(<MainDashboard />);
+    renderWithProviders(<MainDashboard />);
 
     expect(screen.getByRole('heading', { name: '크루에 합류하기' })).toBeDefined();
   });
 
   it('크루 개설을 안내하는 문구가 렌더링된다', () => {
-    render(<MainDashboard />);
+    renderWithProviders(<MainDashboard />);
 
     expect(screen.getByText('크루를 개설하고 크루원을 모집하세요.')).toBeDefined();
   });

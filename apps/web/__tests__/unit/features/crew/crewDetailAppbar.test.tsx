@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 
 import { CrewDetailAppbar } from '@/features/crew/detail/ui/CrewDetailAppbar';
 
-vi.mock('@tanstack/react-query', () => ({
+import { renderWithProviders } from '../../../utils/renderWithProviders';
+
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQuery: () => ({ data: { data: { name: '불꽃크루' } } }),
 }));
 
@@ -27,7 +30,7 @@ afterEach(() => {
  */
 describe('크루 화면 상단 헤더', () => {
   it('브라우저에서는 크루명을 단 웹 앱바가 보인다', () => {
-    render(<CrewDetailAppbar crewId={7} />);
+    renderWithProviders(<CrewDetailAppbar crewId={7} />);
 
     expect(screen.getByText('불꽃크루')).toBeDefined();
   });
@@ -35,7 +38,7 @@ describe('크루 화면 상단 헤더', () => {
   it('앱 웹뷰에서는 웹 앱바가 보이지 않는다 — 네이티브 헤더가 이미 있다', () => {
     enterAppWebView();
 
-    render(<CrewDetailAppbar crewId={7} />);
+    renderWithProviders(<CrewDetailAppbar crewId={7} />);
 
     expect(screen.queryByText('불꽃크루')).toBeNull();
   });

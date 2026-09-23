@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../../utils/renderWithProviders';
 
 import type { CrewMemberItem } from '@/entities/crew/api/manage/members';
 
@@ -24,7 +26,7 @@ const makeItem = (overrides?: {
 
 describe('CrewMemberCard', () => {
   it('member.nickname이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ member: { nickname: '테스트유저' } })}
         onOpenMenu={vi.fn()}
@@ -36,7 +38,7 @@ describe('CrewMemberCard', () => {
   });
 
   it('member.introduce가 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ member: { introduce: '안녕하세요 반갑습니다' } })}
         onOpenMenu={vi.fn()}
@@ -48,7 +50,7 @@ describe('CrewMemberCard', () => {
   });
 
   it('canKick=true, isMe=false인 경우 관리 버튼이 표시된다', () => {
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ states: { isMe: false, canKick: true, canDelegateOwner: false } })}
         onOpenMenu={vi.fn()}
@@ -62,7 +64,7 @@ describe('CrewMemberCard', () => {
   });
 
   it('isMe=true인 경우 관리 버튼이 표시되지 않는다', () => {
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ states: { isMe: true, canKick: true, canDelegateOwner: true } })}
         onOpenMenu={vi.fn()}
@@ -74,7 +76,7 @@ describe('CrewMemberCard', () => {
   });
 
   it('canKick=false, canDelegateOwner=false인 경우 관리 버튼이 표시되지 않는다', () => {
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ states: { isMe: false, canKick: false, canDelegateOwner: false } })}
         onOpenMenu={vi.fn()}
@@ -88,7 +90,7 @@ describe('CrewMemberCard', () => {
   it('관리 버튼 클릭 시 onOpenMenu가 호출된다', () => {
     const onOpenMenu = vi.fn();
 
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem()}
         onOpenMenu={onOpenMenu}
@@ -105,7 +107,7 @@ describe('CrewMemberCard', () => {
   it('소개 영역 클릭 시 onOpenProfile이 호출된다', () => {
     const onOpenProfile = vi.fn();
 
-    render(
+    renderWithProviders(
       <CrewMemberCard
         item={makeItem({ member: { introduce: '클릭해보세요' } })}
         onOpenMenu={vi.fn()}

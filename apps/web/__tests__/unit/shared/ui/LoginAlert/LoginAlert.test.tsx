@@ -2,7 +2,9 @@ import React from 'react';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import LoginAlert from '@/shared/ui/LoginAlert/LoginAlert';
 
@@ -41,19 +43,19 @@ describe('LoginAlert', () => {
   };
 
   it('isOpen=true이면 "로그인이 필요한 서비스에요." 제목이 렌더링된다', () => {
-    render(<LoginAlert {...defaultProps} />);
+    renderWithProviders(<LoginAlert {...defaultProps} />);
 
     expect(screen.getByRole('heading', { name: '로그인이 필요한 서비스에요.' })).toBeDefined();
   });
 
   it('isOpen=true이면 "이전으로" 버튼이 렌더링된다', () => {
-    render(<LoginAlert {...defaultProps} />);
+    renderWithProviders(<LoginAlert {...defaultProps} />);
 
     expect(screen.getByRole('button', { name: '이전으로' })).toBeDefined();
   });
 
   it('isOpen=true이면 "로그인" 버튼이 렌더링된다', () => {
-    render(<LoginAlert {...defaultProps} />);
+    renderWithProviders(<LoginAlert {...defaultProps} />);
 
     expect(screen.getByRole('button', { name: '로그인' })).toBeDefined();
   });
@@ -61,7 +63,7 @@ describe('LoginAlert', () => {
   it('"이전으로" 버튼 클릭 시 closeWithAnimation이 호출된다', async () => {
     const { closeWithAnimation } = await import('@/shared/lib/overlay');
 
-    render(<LoginAlert {...defaultProps} />);
+    renderWithProviders(<LoginAlert {...defaultProps} />);
 
     fireEvent.click(screen.getByRole('button', { name: '이전으로' }));
 

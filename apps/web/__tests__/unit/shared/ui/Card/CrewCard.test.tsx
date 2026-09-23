@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { CrewCardPropsType } from '@/shared/ui/Card/CrewCard/CrewCard';
 
@@ -36,25 +38,25 @@ const makeProps = (overrides?: Partial<CrewCardPropsType>): CrewCardPropsType =>
 
 describe('CrewCard', () => {
   it('title이 렌더링된다', () => {
-    render(<CrewCard {...makeProps({ title: '런닝 크루' })} />);
+    renderWithProviders(<CrewCard {...makeProps({ title: '런닝 크루' })} />);
 
     expect(screen.getByText('런닝 크루')).toBeDefined();
   });
 
   it('description이 렌더링된다', () => {
-    render(<CrewCard {...makeProps({ description: '함께 달리는 크루입니다.' })} />);
+    renderWithProviders(<CrewCard {...makeProps({ description: '함께 달리는 크루입니다.' })} />);
 
     expect(screen.getByText('함께 달리는 크루입니다.')).toBeDefined();
   });
 
   it('ownerName이 렌더링된다', () => {
-    render(<CrewCard {...makeProps({ ownerName: '김철수' })} />);
+    renderWithProviders(<CrewCard {...makeProps({ ownerName: '김철수' })} />);
 
     expect(screen.getByText('김철수')).toBeDefined();
   });
 
   it('tagSlot 콘텐츠가 렌더링된다', () => {
-    render(
+    renderWithProviders(
       <CrewCard
         {...makeProps({
           tagSlot: <span data-testid="custom-tag">커스텀 태그</span>,
@@ -68,7 +70,7 @@ describe('CrewCard', () => {
 
   it('onClick이 있을 때 클릭하면 콜백이 호출된다', () => {
     const onClick = vi.fn();
-    render(<CrewCard {...makeProps({ onClick })} />);
+    renderWithProviders(<CrewCard {...makeProps({ onClick })} />);
 
     const card = screen.getByText('테스트 크루').closest('div');
     fireEvent.click(card as HTMLElement);

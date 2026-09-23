@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import type { HashTag, Mbti } from '@/shared/api/model';
 import type { CrewListResponseProps } from '@/entities/crew/api/crewListGetFetch';
@@ -72,25 +74,25 @@ const mockCrew: CrewListItem = {
 
 describe('CommunityCrewList', () => {
   it('빈 리스트가 전달되면 "검색 결과가 없습니다." 텍스트가 렌더링된다', () => {
-    render(<CommunityCrewList list={[]} />);
+    renderWithProviders(<CommunityCrewList list={[]} />);
 
     expect(screen.getByText('검색 결과가 없습니다.')).toBeDefined();
   });
 
   it('리스트가 있으면 크루명 "테스트 크루"가 렌더링된다', () => {
-    render(<CommunityCrewList list={[mockCrew]} />);
+    renderWithProviders(<CommunityCrewList list={[mockCrew]} />);
 
     expect(screen.getByText('테스트 크루')).toBeDefined();
   });
 
   it('크루 해시태그 "활발한"이 렌더링된다', () => {
-    render(<CommunityCrewList list={[mockCrew]} />);
+    renderWithProviders(<CommunityCrewList list={[mockCrew]} />);
 
     expect(screen.getByText('활발한')).toBeDefined();
   });
 
   it('"멤버 수 5 명" 배지가 렌더링된다', () => {
-    render(<CommunityCrewList list={[mockCrew]} />);
+    renderWithProviders(<CommunityCrewList list={[mockCrew]} />);
 
     expect(screen.getByText('멤버 수 5 명')).toBeDefined();
   });

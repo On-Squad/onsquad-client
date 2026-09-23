@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { ApplicationItem } from '@/features/activity/applications/ui/mock';
 
@@ -36,28 +38,28 @@ const makeItem = (overrides?: Partial<ApplicationItem>): ApplicationItem => ({
 
 describe('ApplicationCard', () => {
   it('status가 progress이면 취소하기 버튼과 수락 대기중 버튼이 렌더링된다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'progress' })} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'progress' })} />);
 
     expect(screen.getByText('취소하기')).toBeDefined();
     expect(screen.getByText('수락 대기중')).toBeDefined();
   });
 
   it('status가 accepted이면 합류 완료 텍스트가 렌더링되고 취소하기 버튼은 없다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'accepted' })} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'accepted' })} />);
 
     expect(screen.getByText('합류 완료')).toBeDefined();
     expect(screen.queryByText('취소하기')).toBeNull();
   });
 
   it('status가 rejected이면 거절되었습니다. 텍스트와 내역 삭제 버튼이 렌더링된다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'rejected' })} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'rejected' })} />);
 
     expect(screen.getByText('거절되었습니다.')).toBeDefined();
     expect(screen.getByRole('button', { name: '내역 삭제' })).toBeDefined();
   });
 
   it('isCanceling이 true이면 취소 버튼이 disabled이고 취소 중... 텍스트가 표시된다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'progress' })} isCanceling={true} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'progress' })} isCanceling={true} />);
 
     expect(screen.getByText('취소 중...')).toBeDefined();
 
@@ -67,7 +69,7 @@ describe('ApplicationCard', () => {
   });
 
   it('isCanceling이 false이면 취소 버튼이 enabled이고 취소하기 텍스트가 표시된다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'progress' })} isCanceling={false} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'progress' })} isCanceling={false} />);
 
     expect(screen.getByText('취소하기')).toBeDefined();
 
@@ -78,7 +80,7 @@ describe('ApplicationCard', () => {
 
   it('취소 버튼 클릭 시 onCancel 콜백이 호출된다', () => {
     const onCancel = vi.fn();
-    render(<ApplicationCard item={makeItem({ status: 'progress' })} onCancel={onCancel} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'progress' })} onCancel={onCancel} />);
 
     const cancelBtn = screen.getByText('취소하기').closest('button') as HTMLButtonElement;
     fireEvent.click(cancelBtn);
@@ -87,7 +89,7 @@ describe('ApplicationCard', () => {
   });
 
   it('targetName과 ownerName이 화면에 렌더링된다', () => {
-    render(
+    renderWithProviders(
       <ApplicationCard
         item={makeItem({ targetName: '런닝크루', ownerName: '김철수' })}
       />,
@@ -98,7 +100,7 @@ describe('ApplicationCard', () => {
   });
 
   it('status가 accepted이면 내역 삭제 버튼이 렌더링되지 않는다', () => {
-    render(<ApplicationCard item={makeItem({ status: 'accepted' })} />);
+    renderWithProviders(<ApplicationCard item={makeItem({ status: 'accepted' })} />);
 
     expect(screen.queryByRole('button', { name: '내역 삭제' })).toBeNull();
   });

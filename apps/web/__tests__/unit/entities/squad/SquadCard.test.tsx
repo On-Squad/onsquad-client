@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import SquadCard from '@/entities/squad/ui/SquadCard';
 
@@ -32,7 +34,7 @@ describe('SquadCard', () => {
   };
 
   it('리더 닉네임과 "님의 스쿼드" 문구를 표시한다', () => {
-    render(
+    renderWithProviders(
       <SquadCard {...baseProps}>
         <button>스쿼드 바로가기</button>
       </SquadCard>,
@@ -41,7 +43,7 @@ describe('SquadCard', () => {
   });
 
   it('제목과 카테고리, 인원(capacity-remain/capacity)을 표시한다', () => {
-    render(
+    renderWithProviders(
       <SquadCard {...baseProps}>
         <button>스쿼드 바로가기</button>
       </SquadCard>,
@@ -52,7 +54,7 @@ describe('SquadCard', () => {
   });
 
   it('isLeader가 true이면 ⚡ 아이콘이 렌더된다', () => {
-    render(
+    renderWithProviders(
       <SquadCard {...baseProps} isLeader>
         <button>스쿼드 바로가기</button>
       </SquadCard>,
@@ -61,7 +63,7 @@ describe('SquadCard', () => {
   });
 
   it('isLeader가 false(기본)이면 ⚡ 아이콘이 없다', () => {
-    render(
+    renderWithProviders(
       <SquadCard {...baseProps}>
         <button>스쿼드 바로가기</button>
       </SquadCard>,
@@ -70,7 +72,7 @@ describe('SquadCard', () => {
   });
 
   it('children(액션 버튼)을 렌더한다', () => {
-    render(
+    renderWithProviders(
       <SquadCard {...baseProps}>
         <button>참여자 목록</button>
         <button>스쿼드 바로가기</button>

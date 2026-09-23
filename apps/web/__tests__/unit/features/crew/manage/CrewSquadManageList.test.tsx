@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 
 import CrewSquadManageList from '@/features/crew/manage/squads/ui/CrewSquadManageList';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 const handlePageMove = vi.fn();
 vi.mock('@/shared/lib/hooks', () => ({
@@ -11,7 +13,8 @@ vi.mock('@/shared/lib/hooks', () => ({
 
 const fetchNextPage = vi.fn();
 let infiniteReturn: Record<string, unknown>;
-vi.mock('@tanstack/react-query', () => ({
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useInfiniteQuery: () => infiniteReturn,
 }));
 
@@ -50,7 +53,7 @@ describe('CrewSquadManageList', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
     };
-    render(<CrewSquadManageList crewId={3} />);
+    renderWithProviders(<CrewSquadManageList crewId={3} />);
 
     expect(screen.getByText('스쿼드')).toBeDefined();
     expect(screen.getByText('2개')).toBeDefined();
@@ -65,7 +68,7 @@ describe('CrewSquadManageList', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
     };
-    render(<CrewSquadManageList crewId={3} />);
+    renderWithProviders(<CrewSquadManageList crewId={3} />);
 
     fireEvent.click(screen.getByRole('button', { name: '참여자 목록' }));
     expect(handlePageMove).toHaveBeenCalledWith('/squads/7/members');
@@ -78,7 +81,7 @@ describe('CrewSquadManageList', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
     };
-    render(<CrewSquadManageList crewId={3} />);
+    renderWithProviders(<CrewSquadManageList crewId={3} />);
 
     fireEvent.click(screen.getByRole('button', { name: '스쿼드 바로가기' }));
     expect(handlePageMove).toHaveBeenCalledWith('/squads/7');
@@ -91,7 +94,7 @@ describe('CrewSquadManageList', () => {
       hasNextPage: true,
       isFetchingNextPage: false,
     };
-    render(<CrewSquadManageList crewId={3} />);
+    renderWithProviders(<CrewSquadManageList crewId={3} />);
 
     const moreBtn = screen.getByRole('button', { name: /더보기/ });
     fireEvent.click(moreBtn);
@@ -105,7 +108,7 @@ describe('CrewSquadManageList', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
     };
-    render(<CrewSquadManageList crewId={3} />);
+    renderWithProviders(<CrewSquadManageList crewId={3} />);
 
     expect(screen.getByText('아직 스쿼드가 없어요.')).toBeDefined();
   });

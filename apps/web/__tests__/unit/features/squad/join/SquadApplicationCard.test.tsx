@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { MySquadRequestItem } from '@/entities/member';
 
@@ -41,7 +43,7 @@ const makeApplication = (overrides?: {
 
 describe('SquadApplicationCard', () => {
   it('스쿼드 타이틀이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication({ squad: { title: '주말 풋살 모임' } })}
         onCancel={vi.fn()}
@@ -52,7 +54,7 @@ describe('SquadApplicationCard', () => {
   });
 
   it('리더 닉네임 + "님의 스쿼드" 텍스트가 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication({
           squad: { leader: { id: 200, nickname: '홍길동', introduce: '소개', mbti: 'INFJ' } },
@@ -66,7 +68,7 @@ describe('SquadApplicationCard', () => {
   });
 
   it('카테고리 배지들이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication({ squad: { categories: ['배드민턴', '테니스'] } })}
         onCancel={vi.fn()}
@@ -78,7 +80,7 @@ describe('SquadApplicationCard', () => {
   });
 
   it('remain/capacity가 "X/Y 명" 형식으로 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication({ squad: { remain: 3, capacity: 10 } })}
         onCancel={vi.fn()}
@@ -91,7 +93,7 @@ describe('SquadApplicationCard', () => {
   it('취소하기 버튼 클릭 시 onCancel이 호출된다', () => {
     const onCancel = vi.fn();
 
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication()}
         onCancel={onCancel}
@@ -105,7 +107,7 @@ describe('SquadApplicationCard', () => {
   });
 
   it('수락 대기중 버튼이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadApplicationCard
         application={makeApplication()}
         onCancel={vi.fn()}

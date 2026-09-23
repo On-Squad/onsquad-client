@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import { CrewHeader } from '@/features/crew/home/ui/CrewHeader';
 
@@ -60,25 +62,25 @@ const makeCrew = () => ({
 
 describe('CrewHeader', () => {
   it('crew.name이 렌더링된다', () => {
-    render(<CrewHeader crew={makeCrew()} />);
+    renderWithProviders(<CrewHeader crew={makeCrew()} />);
 
     expect(screen.getByText('런닝크루')).toBeDefined();
   });
 
   it('canManage=true이면 Settings 버튼이 렌더링된다', () => {
-    render(<CrewHeader crew={makeCrew()} canManage={true} />);
+    renderWithProviders(<CrewHeader crew={makeCrew()} canManage={true} />);
 
     const buttons = screen.getAllByRole('button');
     expect(buttons.length).toBeGreaterThan(0);
   });
 
   it('canManage=false이면 버튼이 렌더링되지 않는다', () => {
-    render(<CrewHeader crew={makeCrew()} canManage={false} />);
+    renderWithProviders(<CrewHeader crew={makeCrew()} canManage={false} />);
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
   it('crew가 undefined일 때 크래시 없이 렌더링된다', () => {
-    expect(() => render(<CrewHeader crew={undefined} />)).not.toThrow();
+    expect(() => renderWithProviders(<CrewHeader crew={undefined} />)).not.toThrow();
   });
 });

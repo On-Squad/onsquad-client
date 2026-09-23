@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 // next/dynamic 을 스텁 처리해 CodeMirror·ReactMarkdown 의 비동기 로드를 피한다.
 vi.mock('next/dynamic', () => ({
@@ -49,7 +51,7 @@ describe('TextEditor 이미지 버튼 (웹뷰)', () => {
     vi.mocked(pickImage).mockResolvedValue(['https://via.placeholder.com/300']);
 
     const onChange = vi.fn();
-    render(<TextEditor onChange={onChange} />);
+    renderWithProviders(<TextEditor onChange={onChange} />);
 
     const imageButton = screen.getByRole('button', { name: '이미지 추가' });
     fireEvent.click(imageButton);
@@ -65,7 +67,7 @@ describe('TextEditor 이미지 버튼 (웹뷰)', () => {
     vi.mocked(can).mockReturnValue(true);
     vi.mocked(pickImage).mockResolvedValue(['https://via.placeholder.com/300']);
 
-    render(<TextEditor />);
+    renderWithProviders(<TextEditor />);
 
     const imageButton = screen.getByRole('button', { name: '이미지 추가' });
     fireEvent.click(imageButton);
@@ -82,7 +84,7 @@ describe('TextEditor 이미지 버튼 (브라우저)', () => {
   it('브라우저에서는 파일 인풋이 렌더링되고 브릿지 버튼은 렌더링되지 않는다', () => {
     vi.mocked(can).mockReturnValue(false);
 
-    render(<TextEditor />);
+    renderWithProviders(<TextEditor />);
 
     expect(document.querySelector('input[type="file"][accept="image/*"]')).not.toBeNull();
     expect(screen.queryByRole('button', { name: '이미지 추가' })).toBeNull();

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import ActivityPage from '@/pages/activity/ui/ActivityPage';
 
@@ -29,26 +31,26 @@ vi.mock('@/shared/lib/utils', () => ({
 
 describe('ActivityPage', () => {
   it('초기 렌더링 시 "알림" 탭 버튼이 렌더링된다', () => {
-    render(<ActivityPage />);
+    renderWithProviders(<ActivityPage />);
 
     expect(screen.getByRole('tab', { name: '알림' })).toBeDefined();
   });
 
   it('초기 렌더링 시 "알림" 탭의 aria-selected가 true이다', () => {
-    render(<ActivityPage />);
+    renderWithProviders(<ActivityPage />);
 
     const notificationTab = screen.getByRole('tab', { name: '알림' });
     expect(notificationTab.getAttribute('aria-selected')).toBe('true');
   });
 
   it('초기 렌더링 시 NotificationTab이 렌더링된다', () => {
-    render(<ActivityPage />);
+    renderWithProviders(<ActivityPage />);
 
     expect(screen.getByText('NotificationTab')).toBeDefined();
   });
 
   it('"활동내역" 탭 클릭 시 HistoryTab이 렌더링된다', () => {
-    render(<ActivityPage />);
+    renderWithProviders(<ActivityPage />);
 
     const historyTab = screen.getByRole('tab', { name: '활동내역' });
     fireEvent.click(historyTab);

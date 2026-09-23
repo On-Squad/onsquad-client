@@ -1,21 +1,14 @@
-import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
-import { type ReactNode, createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { notificationQueries } from '@/entities/notification/api/notification.queries';
 
 import { server } from '../../../setup/msw/server';
+import { renderHookWithProviders } from '../../../utils/renderWithProviders';
 
 const BASE = 'http://localhost/api/bff';
-
-const createWrapper = (queryClient: QueryClient) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return createElement(QueryClientProvider, { client: queryClient }, children);
-  };
-
-const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 const item = (id: number) => ({
   id,
@@ -57,9 +50,7 @@ describe('알림이 딱 한 페이지를 채울 때', () => {
   it('다음 페이지를 더 받아도 같은 알림이 두 번 보이지 않는다', async () => {
     serveOneBasedPages();
 
-    const { result } = renderHook(() => useInfiniteQuery(notificationQueries.infiniteList()), {
-      wrapper: createWrapper(createQueryClient()),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

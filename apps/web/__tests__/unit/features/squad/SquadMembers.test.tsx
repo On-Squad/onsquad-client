@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 
 import SquadMembers from '@/features/squad/members/ui/SquadMembers';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ back: vi.fn() }) }));
 
@@ -19,7 +21,8 @@ const detail = {
 };
 const membersData = { data: { results: [], totalCount: 5, totalPages: 1 } };
 
-vi.mock('@tanstack/react-query', () => ({
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
   useQuery: (opts: { queryKey: unknown[] }) => {
     const key = opts.queryKey?.[1];
     if (key === 'detail') {
@@ -49,7 +52,7 @@ afterEach(() => cleanup());
 
 describe('SquadMembers 헤딩', () => {
   it('"참여자 목록" 헤딩과 참여자수/정원 카운트를 표시한다', () => {
-    render(<SquadMembers squadId={7} />);
+    renderWithProviders(<SquadMembers squadId={7} />);
 
     expect(screen.getByText('참여자 목록')).toBeDefined();
     expect(screen.getByText('5/8')).toBeDefined();

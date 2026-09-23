@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import ChangePasswordForm from '@/features/auth/change-password/ui/ChangePasswordForm';
 
@@ -15,25 +17,25 @@ vi.mock('@/features/auth/change-password/model/useChangePasswordMutation', () =>
 
 describe('ChangePasswordForm', () => {
   it('"현재 비밀번호" input이 렌더링된다', () => {
-    render(<ChangePasswordForm />);
+    renderWithProviders(<ChangePasswordForm />);
 
     expect(screen.getByLabelText('현재 비밀번호')).toBeDefined();
   });
 
   it('"새로운 비밀번호" input이 렌더링된다', () => {
-    render(<ChangePasswordForm />);
+    renderWithProviders(<ChangePasswordForm />);
 
     expect(screen.getByLabelText('새로운 비밀번호')).toBeDefined();
   });
 
   it('"비밀번호 확인" input이 렌더링된다', () => {
-    render(<ChangePasswordForm />);
+    renderWithProviders(<ChangePasswordForm />);
 
     expect(screen.getByLabelText('비밀번호 확인')).toBeDefined();
   });
 
   it('"저장하기" 버튼이 렌더링된다', () => {
-    render(<ChangePasswordForm />);
+    renderWithProviders(<ChangePasswordForm />);
 
     expect(screen.getByRole('button', { name: '저장하기' })).toBeDefined();
   });

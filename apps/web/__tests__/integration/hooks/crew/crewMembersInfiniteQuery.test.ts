@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +10,7 @@ import type { CrewMembersResponseProps } from '@/entities/crew/api/manage/member
 
 import { mockCrewMemberItem } from '../../../setup/msw/handlers/crew.handlers';
 import { server } from '../../../setup/msw/server';
-import { createWrapper } from '../../utils/wrapper';
+import { createTestQueryClient, renderHookWithProviders } from '../../../utils/renderWithProviders';
 
 vi.mock('@/shared/lib/hooks/useToast', () => ({
   useToast: () => ({ toast: vi.fn(), hide: vi.fn() }),
@@ -41,10 +41,7 @@ const makeSuccessResponse = (resultsSize: number): CrewMembersResponseProps => (
 
 describe('crewQueries.members() — infiniteQuery', () => {
   it('초기 로드 시 첫 페이지 데이터를 반환한다', async () => {
-    const { result } = renderHook(
-      () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -53,10 +50,7 @@ describe('crewQueries.members() — infiniteQuery', () => {
   });
 
   it('resultsSize < size이면 hasNextPage가 false이다', async () => {
-    const { result } = renderHook(
-      () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -71,10 +65,7 @@ describe('crewQueries.members() — infiniteQuery', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(true);
@@ -91,19 +82,16 @@ describe('useKickCrewMemberMutation', () => {
       }),
     );
 
-    const wrapper = createWrapper();
+    const queryClient = createTestQueryClient();
 
-    const { result: queryResult } = renderHook(
+    const { result: queryResult } = renderHookWithProviders(
       () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper },
+      { queryClient },
     );
     await waitFor(() => expect(queryResult.current.isSuccess).toBe(true));
     expect(fetchCount).toBe(1);
 
-    const { result: mutResult } = renderHook(
-      () => useKickCrewMemberMutation(CREW_ID),
-      { wrapper },
-    );
+    const { result: mutResult } = renderHookWithProviders(() => useKickCrewMemberMutation(CREW_ID), { queryClient });
     await act(async () => {
       await mutResult.current.mutateAsync(mockCrewMemberItem.member.id);
     });
@@ -123,19 +111,16 @@ describe('useKickCrewMemberMutation', () => {
       ),
     );
 
-    const wrapper = createWrapper();
+    const queryClient = createTestQueryClient();
 
-    const { result: queryResult } = renderHook(
+    const { result: queryResult } = renderHookWithProviders(
       () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper },
+      { queryClient },
     );
     await waitFor(() => expect(queryResult.current.isSuccess).toBe(true));
     expect(fetchCount).toBe(1);
 
-    const { result: mutResult } = renderHook(
-      () => useKickCrewMemberMutation(CREW_ID),
-      { wrapper },
-    );
+    const { result: mutResult } = renderHookWithProviders(() => useKickCrewMemberMutation(CREW_ID), { queryClient });
     await act(async () => {
       await mutResult.current.mutateAsync(mockCrewMemberItem.member.id).catch(() => {});
     });
@@ -155,19 +140,18 @@ describe('useDelegateCrewOwnerMutation', () => {
       }),
     );
 
-    const wrapper = createWrapper();
+    const queryClient = createTestQueryClient();
 
-    const { result: queryResult } = renderHook(
+    const { result: queryResult } = renderHookWithProviders(
       () => useInfiniteQuery(crewQueries.members({ crewId: CREW_ID })),
-      { wrapper },
+      { queryClient },
     );
     await waitFor(() => expect(queryResult.current.isSuccess).toBe(true));
     expect(fetchCount).toBe(1);
 
-    const { result: mutResult } = renderHook(
-      () => useDelegateCrewOwnerMutation(CREW_ID),
-      { wrapper },
-    );
+    const { result: mutResult } = renderHookWithProviders(() => useDelegateCrewOwnerMutation(CREW_ID), {
+      queryClient,
+    });
     await act(async () => {
       await mutResult.current.mutateAsync(mockCrewMemberItem.member.id);
     });

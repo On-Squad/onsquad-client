@@ -1,12 +1,12 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { crewQueries } from '@/entities/crew';
 
 import { server } from '../../../setup/msw/server';
-import { createWrapper } from '../../utils/wrapper';
+import { renderHookWithProviders } from '../../../utils/renderWithProviders';
 
 const BASE = 'http://localhost/api/bff';
 
@@ -42,9 +42,7 @@ describe('크루원 목록 페이징 — 1-based 중복 없음 (웹)', () => {
       }),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 2 })), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 2 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -75,9 +73,7 @@ describe('크루원 목록 페이징 — 1-based 중복 없음 (웹)', () => {
       }),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 2 })), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 2 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -93,9 +89,7 @@ describe('크루원 목록 페이징 — 1-based 중복 없음 (웹)', () => {
       http.get(`${BASE}/crews/42/members`, () => HttpResponse.json(membersPage([makeMember(1), makeMember(2)], 1, 1))),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 5 })), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 5 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(false);
@@ -114,9 +108,7 @@ describe('크루원 목록 페이징 — 1-based 중복 없음 (웹)', () => {
       ),
     );
 
-    const { result } = renderHook(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 5 })), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(crewQueries.members({ crewId: 42, size: 5 })));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(true);

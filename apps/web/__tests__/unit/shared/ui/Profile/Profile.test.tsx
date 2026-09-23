@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { Session } from 'next-auth';
 
@@ -34,13 +36,13 @@ const mockSession: Session = {
 
 describe('Profile', () => {
   it('session=null이면 "로그인 후 이용해주세요!" 텍스트가 렌더링된다', () => {
-    render(<Profile session={null} />);
+    renderWithProviders(<Profile session={null} />);
 
     expect(screen.getByText('로그인 후 이용해주세요!')).toBeDefined();
   });
 
   it('유효한 session이 전달되면 session.nickname이 렌더링된다', () => {
-    render(<Profile session={mockSession} />);
+    renderWithProviders(<Profile session={mockSession} />);
 
     expect(screen.getByText('테스터')).toBeDefined();
   });

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import type { FallbackProps } from '@/shared/types/error';
 
@@ -32,7 +34,7 @@ const Fallback = ({ error, resetErrorBoundary }: FallbackProps) => (
 
 describe('ErrorBoundary', () => {
   it('에러가 없을 때 자식 컴포넌트가 렌더링된다', () => {
-    render(
+    renderWithProviders(
       <ErrorBoundary FallbackComponent={Fallback} onReset={vi.fn()}>
         <ThrowError shouldThrow={false} />
       </ErrorBoundary>,
@@ -42,7 +44,7 @@ describe('ErrorBoundary', () => {
   });
 
   it('에러 발생 시 FallbackComponent가 렌더링된다', () => {
-    render(
+    renderWithProviders(
       <ErrorBoundary FallbackComponent={Fallback} onReset={vi.fn()}>
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>,
@@ -52,7 +54,7 @@ describe('ErrorBoundary', () => {
   });
 
   it('FallbackComponent에 error 객체가 전달된다', () => {
-    render(
+    renderWithProviders(
       <ErrorBoundary FallbackComponent={Fallback} onReset={vi.fn()}>
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>,
@@ -64,7 +66,7 @@ describe('ErrorBoundary', () => {
   it('FallbackComponent의 resetErrorBoundary 버튼 클릭 시 onReset 콜백이 호출된다', () => {
     const onReset = vi.fn();
 
-    render(
+    renderWithProviders(
       <ErrorBoundary FallbackComponent={Fallback} onReset={onReset}>
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>,
@@ -78,7 +80,7 @@ describe('ErrorBoundary', () => {
   it('resetErrorBoundary 클릭 시 onReset이 정확히 한 번 호출되고 Fallback이 노출된 상태이다', () => {
     const onReset = vi.fn();
 
-    render(
+    renderWithProviders(
       <ErrorBoundary FallbackComponent={Fallback} onReset={onReset}>
         <ThrowError shouldThrow={true} />
       </ErrorBoundary>,

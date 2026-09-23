@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { SquadNotice } from '@/entities/squad';
 
@@ -25,37 +27,37 @@ const makeNotice = (overrides?: Partial<SquadNotice>): SquadNotice => ({
 
 describe('SquadNoticeCard', () => {
   it('notice.title이 화면에 표시된다', () => {
-    render(<SquadNoticeCard notice={makeNotice({ title: '중요 공지사항' })} />);
+    renderWithProviders(<SquadNoticeCard notice={makeNotice({ title: '중요 공지사항' })} />);
 
     expect(screen.getByText('중요 공지사항')).toBeDefined();
   });
 
   it('notice.authorNickname이 화면에 표시된다', () => {
-    render(<SquadNoticeCard notice={makeNotice({ authorNickname: '김철수' })} />);
+    renderWithProviders(<SquadNoticeCard notice={makeNotice({ authorNickname: '김철수' })} />);
 
     expect(screen.getByText('김철수')).toBeDefined();
   });
 
   it('notice.authorRole이 화면에 표시된다', () => {
-    render(<SquadNoticeCard notice={makeNotice({ authorRole: '크루장' })} />);
+    renderWithProviders(<SquadNoticeCard notice={makeNotice({ authorRole: '크루장' })} />);
 
     expect(screen.getByText('크루장')).toBeDefined();
   });
 
   it('notice.createdAt이 화면에 표시된다', () => {
-    render(<SquadNoticeCard notice={makeNotice({ createdAt: '2024-06-25' })} />);
+    renderWithProviders(<SquadNoticeCard notice={makeNotice({ createdAt: '2024-06-25' })} />);
 
     expect(screen.getByText('2024-06-25')).toBeDefined();
   });
 
   it('isPinned=true이면 Star SVG 아이콘이 렌더링된다', () => {
-    const { container } = render(<SquadNoticeCard notice={makeNotice({ isPinned: true })} />);
+    const { container } = renderWithProviders(<SquadNoticeCard notice={makeNotice({ isPinned: true })} />);
 
     expect(container.querySelector('svg')).not.toBeNull();
   });
 
   it('isPinned=false이면 Star SVG 아이콘이 렌더링되지 않는다', () => {
-    const { container } = render(<SquadNoticeCard notice={makeNotice({ isPinned: false })} />);
+    const { container } = renderWithProviders(<SquadNoticeCard notice={makeNotice({ isPinned: false })} />);
 
     expect(container.querySelector('svg')).toBeNull();
   });

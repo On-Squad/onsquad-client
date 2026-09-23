@@ -1,11 +1,11 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useLeaveCrewMutation } from '@/features/crew/detail/model/useLeaveCrewMutation';
 
 import { server } from '../../../setup/msw/server';
-import { createWrapper } from '../../utils/wrapper';
+import { renderHookWithProviders } from '../../../utils/renderWithProviders';
 
 vi.mock('@/shared/lib/hooks/useToast', () => ({
   useToast: () => ({ toast: vi.fn(), hide: vi.fn() }),
@@ -20,9 +20,7 @@ const CREW_ID = 1;
 
 describe('useLeaveCrewMutation', () => {
   it('성공 시 mutation이 success 상태가 된다', async () => {
-    const { result } = renderHook(() => useLeaveCrewMutation({ crewId: CREW_ID }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useLeaveCrewMutation({ crewId: CREW_ID }));
 
     await act(async () => {
       result.current.mutate();
@@ -38,9 +36,7 @@ describe('useLeaveCrewMutation', () => {
       ),
     );
 
-    const { result } = renderHook(() => useLeaveCrewMutation({ crewId: CREW_ID }), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHookWithProviders(() => useLeaveCrewMutation({ crewId: CREW_ID }));
 
     await act(async () => {
       result.current.mutate();

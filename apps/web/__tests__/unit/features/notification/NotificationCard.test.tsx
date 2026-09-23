@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../utils/renderWithProviders';
 
 import type { NotificationListItem } from '@/entities/notification';
 
@@ -32,7 +34,7 @@ const makeItem = (overrides?: Partial<NotificationListItem>): NotificationListIt
 
 describe('NotificationCard', () => {
   it('read가 false이면 안읽음 뱃지가 표시되고 버튼이 enabled이다', () => {
-    render(<NotificationCard item={makeItem({ read: false })} />);
+    renderWithProviders(<NotificationCard item={makeItem({ read: false })} />);
 
     expect(screen.getByLabelText('안읽음')).toBeDefined();
 
@@ -41,7 +43,7 @@ describe('NotificationCard', () => {
   });
 
   it('read가 true이고 crewId가 없으면 버튼이 disabled이다', () => {
-    render(
+    renderWithProviders(
       <NotificationCard
         item={makeItem({
           read: true,
@@ -58,7 +60,7 @@ describe('NotificationCard', () => {
   });
 
   it('read가 true이고 crewId가 있으면 버튼이 enabled이다 — 이동은 가능하다', () => {
-    render(
+    renderWithProviders(
       <NotificationCard
         item={makeItem({ read: true })}
       />,
@@ -69,7 +71,7 @@ describe('NotificationCard', () => {
   });
 
   it('payload.crewName이 있으면 crewName이 표시된다', () => {
-    render(
+    renderWithProviders(
       <NotificationCard
         item={makeItem({
           payload: {
@@ -84,7 +86,7 @@ describe('NotificationCard', () => {
   });
 
   it('payload.crewName이 없고 squadTitle이 있으면 squadTitle이 표시된다', () => {
-    render(
+    renderWithProviders(
       <NotificationCard
         item={makeItem({
           payload: {
@@ -100,7 +102,7 @@ describe('NotificationCard', () => {
   });
 
   it('payload.message가 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <NotificationCard
         item={makeItem({
           payload: { message: '새로운 댓글이 달렸습니다.' },
@@ -114,7 +116,7 @@ describe('NotificationCard', () => {
   it('안읽은 알림 클릭 시 onNavigate와 onRead가 모두 호출된다', () => {
     const onNavigate = vi.fn();
     const onRead = vi.fn();
-    render(<NotificationCard item={makeItem({ read: false })} onNavigate={onNavigate} onRead={onRead} />);
+    renderWithProviders(<NotificationCard item={makeItem({ read: false })} onNavigate={onNavigate} onRead={onRead} />);
 
     fireEvent.click(screen.getByRole('button', { name: /크루 합류가 수락되었습니다/ }));
 
@@ -125,7 +127,7 @@ describe('NotificationCard', () => {
   it('이미 읽은 알림 클릭 시 onNavigate는 호출되고 onRead는 호출되지 않는다', () => {
     const onNavigate = vi.fn();
     const onRead = vi.fn();
-    render(<NotificationCard item={makeItem({ read: true })} onNavigate={onNavigate} onRead={onRead} />);
+    renderWithProviders(<NotificationCard item={makeItem({ read: true })} onNavigate={onNavigate} onRead={onRead} />);
 
     fireEvent.click(screen.getByRole('button', { name: /크루 합류가 수락되었습니다/ }));
 
@@ -136,7 +138,7 @@ describe('NotificationCard', () => {
   it('isReading이 true이면 클릭 시 onNavigate는 호출되고 onRead는 호출되지 않는다', () => {
     const onNavigate = vi.fn();
     const onRead = vi.fn();
-    render(<NotificationCard item={makeItem({ read: false })} onNavigate={onNavigate} onRead={onRead} isReading={true} />);
+    renderWithProviders(<NotificationCard item={makeItem({ read: false })} onNavigate={onNavigate} onRead={onRead} isReading={true} />);
 
     fireEvent.click(screen.getByRole('button', { name: /크루 합류가 수락되었습니다/ }));
 
@@ -145,7 +147,7 @@ describe('NotificationCard', () => {
   });
 
   it('알림 옵션 버튼이 렌더링된다', () => {
-    render(<NotificationCard item={makeItem()} />);
+    renderWithProviders(<NotificationCard item={makeItem()} />);
 
     expect(screen.getByRole('button', { name: '알림 옵션' })).toBeDefined();
   });

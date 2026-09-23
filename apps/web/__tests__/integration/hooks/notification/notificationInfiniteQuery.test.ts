@@ -1,19 +1,16 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 
 import { notificationQueries } from '@/entities/notification';
 
 import { server } from '../../../setup/msw/server';
-import { createWrapper } from '../../utils/wrapper';
+import { renderHookWithProviders } from '../../../utils/renderWithProviders';
 
 describe('notificationQueries.infiniteList() — infiniteQuery', () => {
   it('초기 로드 시 알림 목록을 반환한다', async () => {
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -23,10 +20,7 @@ describe('notificationQueries.infiniteList() — infiniteQuery', () => {
 
   it('resultsSize < 10이면 hasNextPage가 false이다', async () => {
     // 기본 핸들러: resultsSize=1 < 10 → hasNextPage=false
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.hasNextPage).toBe(false);
@@ -42,10 +36,7 @@ describe('notificationQueries.infiniteList() — infiniteQuery', () => {
       ),
     );
 
-    const { result } = renderHook(
-      () => useInfiniteQuery(notificationQueries.infiniteList()),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
 
     await waitFor(() => expect(result.current.isError).toBe(true));
   });

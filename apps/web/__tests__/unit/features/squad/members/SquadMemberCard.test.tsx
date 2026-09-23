@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import type { SquadParticipantItem } from '@/entities/squad';
 
@@ -24,7 +26,7 @@ const makeItem = (overrides?: {
 
 describe('SquadMemberCard', () => {
   it('member.nickname이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadMemberCard
         item={makeItem({ member: { nickname: '테스트유저' } })}
         canManage={false}
@@ -36,7 +38,7 @@ describe('SquadMemberCard', () => {
   });
 
   it('member.introduce가 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadMemberCard
         item={makeItem({ member: { introduce: '안녕하세요 반갑습니다' } })}
         canManage={false}
@@ -48,7 +50,7 @@ describe('SquadMemberCard', () => {
   });
 
   it('canManage=true일 때 멤버 관리 버튼이 화면에 표시된다', () => {
-    render(
+    renderWithProviders(
       <SquadMemberCard
         item={makeItem()}
         canManage={true}
@@ -62,7 +64,7 @@ describe('SquadMemberCard', () => {
   });
 
   it('canManage=false일 때 멤버 관리 버튼이 표시되지 않는다', () => {
-    render(
+    renderWithProviders(
       <SquadMemberCard
         item={makeItem()}
         canManage={false}
@@ -76,7 +78,7 @@ describe('SquadMemberCard', () => {
   it('관리 버튼 클릭 시 onManage가 호출된다', () => {
     const onManage = vi.fn();
 
-    render(
+    renderWithProviders(
       <SquadMemberCard
         item={makeItem()}
         canManage={true}

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
+
+import { renderWithProviders } from '../../../../utils/renderWithProviders';
 
 import { CrewInfoSection } from '@/features/crew/home/ui/CrewInfoSection';
 
@@ -43,25 +45,25 @@ const makeCrew = () => ({
 
 describe('CrewInfoSection', () => {
   it('crew.name이 렌더링된다', () => {
-    render(<CrewInfoSection crew={makeCrew()} />);
+    renderWithProviders(<CrewInfoSection crew={makeCrew()} />);
 
     expect(screen.getByText('런닝크루')).toBeDefined();
   });
 
   it('crew.owner.nickname이 렌더링된다', () => {
-    render(<CrewInfoSection crew={makeCrew()} />);
+    renderWithProviders(<CrewInfoSection crew={makeCrew()} />);
 
     expect(screen.getByText('홍길동')).toBeDefined();
   });
 
   it('crew.introduce가 렌더링된다', () => {
-    render(<CrewInfoSection crew={makeCrew()} />);
+    renderWithProviders(<CrewInfoSection crew={makeCrew()} />);
 
     expect(screen.getByText('함께 달려요')).toBeDefined();
   });
 
   it('"멤버 수 5 명" 배지가 렌더링된다', () => {
-    render(<CrewInfoSection crew={makeCrew()} />);
+    renderWithProviders(<CrewInfoSection crew={makeCrew()} />);
 
     const badges = screen.getAllByTestId('badge');
     const memberBadge = badges.find((b) => b.textContent?.includes('멤버 수') && b.textContent?.includes('5'));
@@ -69,7 +71,7 @@ describe('CrewInfoSection', () => {
   });
 
   it('hashtags 배지가 2개 렌더링된다', () => {
-    render(<CrewInfoSection crew={makeCrew()} />);
+    renderWithProviders(<CrewInfoSection crew={makeCrew()} />);
 
     const badges = screen.getAllByTestId('badge');
     const hashtagBadges = badges.filter((b) => b.textContent === '런닝' || b.textContent === '아침');
@@ -77,6 +79,6 @@ describe('CrewInfoSection', () => {
   });
 
   it('crew가 undefined일 때 크래시 없이 렌더링된다', () => {
-    expect(() => render(<CrewInfoSection crew={undefined} />)).not.toThrow();
+    expect(() => renderWithProviders(<CrewInfoSection crew={undefined} />)).not.toThrow();
   });
 });
