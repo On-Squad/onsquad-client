@@ -38,7 +38,7 @@ describe('알림 화면 재진입 시 동기화', () => {
     let requestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => {
+      http.get(`${BASE}/notifications`, () => {
         requestCount += 1;
         return HttpResponse.json(notificationListPayload([makeNotification(1, false)]));
       }),
@@ -60,7 +60,7 @@ describe('알림 화면 재진입 시 동기화', () => {
     let serverState = [makeNotification(1, false)];
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json(notificationListPayload(serverState)),
       ),
     );
@@ -85,7 +85,7 @@ describe('알림 화면 재진입 시 동기화', () => {
     let crewRequestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json(notificationListPayload([])),
       ),
       http.get(`${BASE}/crews`, () => {
@@ -116,7 +116,7 @@ describe('알림 화면 재진입 시 동기화', () => {
     let crewDetailRequestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json(notificationListPayload([])),
       ),
       http.get(`${BASE}/crews/1`, () => {

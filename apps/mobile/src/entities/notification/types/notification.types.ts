@@ -49,7 +49,7 @@ export interface NotificationPayload {
 }
 
 /**
- * 회원 알림 목록 API 항목. (GET /api/members/me/notifications)
+ * 회원 알림 목록 API 항목. (GET /api/notifications)
  */
 export interface NotificationListItem {
   id: number;

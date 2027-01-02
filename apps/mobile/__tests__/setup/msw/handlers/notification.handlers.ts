@@ -7,7 +7,7 @@ const BASE = 'http://localhost:8080/api';
  * 실패·빈 결과·지연은 각 테스트 안에서 server.use() 로 덮어쓴다.
  */
 export const notificationHandlers = [
-  http.get(`${BASE}/members/me/notifications`, () =>
+  http.get(`${BASE}/notifications`, () =>
     HttpResponse.json({
       status: 200,
       success: true,

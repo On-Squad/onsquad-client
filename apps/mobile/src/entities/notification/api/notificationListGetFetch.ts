@@ -20,7 +20,7 @@ export interface NotificationListGetFetchResponse extends ResponseModel {
 
 /**
  * 내 알림 목록 조회
- * - GET /api/members/me/notifications
+ * - GET /api/notifications
  */
 export const notificationListGetFetch = ({ page, size }: NotificationListGetFetchParams = {}) => {
   const params = new URLSearchParams();
@@ -29,6 +29,6 @@ export const notificationListGetFetch = ({ page, size }: NotificationListGetFetc
   const query = params.toString();
 
   return apiFetch.get<NotificationListGetFetchResponse>(
-    `/members/me/notifications${query ? `?${query}` : ''}`,
+    `/notifications${query ? `?${query}` : ''}`,
   );
 };

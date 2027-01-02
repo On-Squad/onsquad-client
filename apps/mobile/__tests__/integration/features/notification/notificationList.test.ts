@@ -27,7 +27,7 @@ describe('알림 목록 무한 쿼리', () => {
     const items = Array.from({ length: 10 }, (_, i) => makeItem(i + 1));
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json({
           status: 200,
           success: true,
@@ -53,7 +53,7 @@ describe('알림 목록 무한 쿼리', () => {
     const items = Array.from({ length: 5 }, (_, i) => makeItem(i + 1));
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json({
           status: 200,
           success: true,
@@ -109,7 +109,7 @@ describe('알림 읽음 처리', () => {
     let listRequestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => {
+      http.get(`${BASE}/notifications`, () => {
         listRequestCount += 1;
         return HttpResponse.json({
           status: 200,
@@ -125,7 +125,7 @@ describe('알림 읽음 처리', () => {
     const { result } = renderHookWithProviders(() => ({
         list: useQuery({
           queryKey: notificationQueries.root(),
-          queryFn: () => apiFetch.get<ResponseModel>('/members/me/notifications'),
+          queryFn: () => apiFetch.get<ResponseModel>('/notifications'),
         }),
         read: useReadNotificationMutation(),
       }));
@@ -161,7 +161,7 @@ describe('알림 모두 읽음', () => {
     let listRequestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => {
+      http.get(`${BASE}/notifications`, () => {
         listRequestCount += 1;
         return HttpResponse.json({
           status: 200,
@@ -177,7 +177,7 @@ describe('알림 모두 읽음', () => {
     const { result } = renderHookWithProviders(() => ({
         list: useQuery({
           queryKey: notificationQueries.root(),
-          queryFn: () => apiFetch.get<ResponseModel>('/members/me/notifications'),
+          queryFn: () => apiFetch.get<ResponseModel>('/notifications'),
         }),
         readAll: useReadAllNotificationMutation(),
       }));

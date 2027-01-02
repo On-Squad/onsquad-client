@@ -56,7 +56,7 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
     let listRequestCount = 0;
 
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => {
+      http.get(`${BASE}/notifications`, () => {
         listRequestCount += 1;
         return HttpResponse.json({
           status: 200,
@@ -90,7 +90,7 @@ describe('알림 열기 — 읽음 처리 fire-and-forget', () => {
 
   it('목록 조회 시 안읽음 항목의 payload.crewId 가 접근 가능하다 — 열기 대상 식별', async () => {
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () =>
+      http.get(`${BASE}/notifications`, () =>
         HttpResponse.json({
           status: 200,
           success: true,

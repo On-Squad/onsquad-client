@@ -61,7 +61,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
     // 서버는 "토큰이 필요한 API"(T004)로 답한다. 만료(T003)와 코드가 다르다.
     let served = 0;
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => {
+      http.get(`${BASE}/notifications`, () => {
         served += 1;
         return served === 1 ? authFailure('T004', '토큰이 필요한 API 입니다.') : page([anAnnounceNotification]);
       }),
@@ -77,7 +77,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
   it('갱신할 수단이 없으면 목록은 오류로 끝난다 — 화면이 터지지 않는다', async () => {
     // 갱신 함수가 등록돼 있지 않다(로그아웃 직후 등). 봉투가 그대로 화면까지 온다.
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
+      http.get(`${BASE}/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
     );
 
     const { result } = renderHookWithProviders(() => useInfiniteQuery(notificationQueries.infiniteList()));
@@ -90,7 +90,7 @@ describe('알림 목록을 보는 중에 토큰이 만료됐을 때', () => {
 
   it('벨 배지 조회도 같은 봉투에서 오류로 끝난다', async () => {
     server.use(
-      http.get(`${BASE}/members/me/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
+      http.get(`${BASE}/notifications`, () => authFailure('T004', '토큰이 필요한 API 입니다.')),
     );
 
     const { result } = renderHookWithProviders(() => useQuery(notificationQueries.badge()));
