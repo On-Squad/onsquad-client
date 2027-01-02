@@ -17,7 +17,6 @@ function makeCrewListData(resultsSize: number): CrewListData {
       id: i + 1,
       name: `크루 ${i + 1}`,
       introduce: '한 줄 소개',
-      detail: '상세 설명',
       imageUrl: 'https://example.com/image.png',
       kakaoLink: 'https://open.kakao.com/o/abc',
       hashtags: ['활발한'],

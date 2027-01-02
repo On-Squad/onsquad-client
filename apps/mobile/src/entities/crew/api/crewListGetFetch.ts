@@ -26,10 +26,6 @@ export interface CrewListResponseProps extends ResponseModel {
        */
       introduce: string;
 
-      /**
-       * 크루 상세 정보
-       */
-      detail: string;
 
       /**
        * 이미지 링크

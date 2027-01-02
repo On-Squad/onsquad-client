@@ -59,7 +59,6 @@ const mockCrew: CrewListItem = {
   id: 1,
   name: '테스트 크루',
   introduce: '크루 소개',
-  detail: '크루 상세',
   imageUrl: '/images/crew1.png',
   kakaoLink: 'https://open.kakao.com/test',
   hashtags: ['활발한'] as HashTag[],

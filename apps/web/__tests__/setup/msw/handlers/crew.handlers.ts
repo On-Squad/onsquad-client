@@ -16,7 +16,6 @@ export const mockCrewListResult: CrewListResponseProps['data']['results'][0] = {
   id: 1,
   name: '테스트 크루',
   introduce: '크루 소개입니다.',
-  detail: '크루 상세 정보입니다.',
   imageUrl: 'https://example.com/image.jpg',
   kakaoLink: 'https://open.kakao.com/test',
   hashtags: ['활발한' as HashTag],
