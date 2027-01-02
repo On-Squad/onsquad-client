@@ -80,9 +80,7 @@ export const AnnounceList = ({ crewId }: AnnounceListProps) => {
                           <div className="flex items-center gap-[3px]">
                             <div className="flex items-center gap-0.5">
                               <Avatar className="h-4 w-4 border border-grayscale200" imageUrl={DEFAULT_PROFILE_IMAGE} />
-                              <Text.xs className="pt-[0.05rem]">
-                                {announce.writer.nickname} {announce.writer.role}
-                              </Text.xs>
+                              <Text.xs className="pt-[0.05rem]">{announce.writer.nickname}</Text.xs>
                             </div>
                             <Badge className="px-0.5 py-0">
                               <Text.xxs>{getRoleText(announce.states.role)}</Text.xxs>
