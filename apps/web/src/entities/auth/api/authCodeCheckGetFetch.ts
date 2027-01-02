@@ -16,4 +16,4 @@ export interface AuthCodeCheckResponseProps extends ResponseModel {
  * 인증코드 확인
  */
 export const authCodeCheckGetFetch = ({ email, authCode }: AuthCodeCheckGetFetchParams) =>
-  publicApiFetch.get<AuthCodeCheckResponseProps>(`/auth/verify?email=${email}&code=${authCode}`);
+  publicApiFetch.post<AuthCodeCheckResponseProps>('/auth/verify', { email, code: authCode });

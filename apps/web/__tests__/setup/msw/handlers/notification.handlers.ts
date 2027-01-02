@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 
-import type { NotificationListGetFetchResponseProps } from '@/entities/notification/api/notificationListGetFetch';
 import type { NotificationListItem } from '@/entities/notification';
+import type { NotificationListGetFetchResponseProps } from '@/entities/notification/api/notificationListGetFetch';
 
 const BASE = 'http://localhost/api/bff';
 
@@ -17,7 +17,7 @@ export const mockNotificationItem: NotificationListItem = {
 };
 
 export const notificationHandlers = [
-  http.get(`${BASE}/members/me/notifications`, () =>
+  http.get(`${BASE}/notifications`, () =>
     HttpResponse.json<NotificationListGetFetchResponseProps>({
       success: true,
       status: 200,

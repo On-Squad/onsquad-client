@@ -26,7 +26,7 @@ const item = (id: number) => ({
  */
 const serveOneBasedPages = () => {
   server.use(
-    http.get(`${BASE}/members/me/notifications`, ({ request }) => {
+    http.get(`${BASE}/notifications`, ({ request }) => {
       const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
       const results = page <= 1 ? [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(item) : [];
 

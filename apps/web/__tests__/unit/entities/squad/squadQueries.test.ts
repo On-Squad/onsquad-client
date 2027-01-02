@@ -7,6 +7,7 @@ vi.mock('@/entities/squad/api', () => ({
   crewSquadListGetFetch: vi.fn(),
   crewSquadManageListGetFetch: vi.fn(),
   squadCommentListGetFetch: vi.fn(),
+  squadReplyListGetFetch: vi.fn(),
   squadDetailGetFetch: vi.fn(),
   squadMemberListGetFetch: vi.fn(),
   squadRequestListGetFetch: vi.fn(),
@@ -71,6 +72,14 @@ describe('squadQueries', () => {
     it('size 미전달 시 기본값 5가 queryKey에 포함된다', () => {
       const opts = squadQueries.manageList({ crewId: 3 });
       expect(opts.queryKey).toEqual(['squad', 'manageList', 3, 5]);
+    });
+  });
+
+  describe('replies', () => {
+    it('comments 키 하위에 두어 댓글 무효화에 함께 걸린다', () => {
+      const opts = squadQueries.replies({ squadId: 9, parentId: 3 });
+      expect(opts.queryKey).toEqual(['squad', 'comments', 9, 'replies', 3, 10]);
+      expect(opts.initialPageParam).toBe(1);
     });
   });
 

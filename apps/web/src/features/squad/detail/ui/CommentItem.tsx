@@ -1,24 +1,23 @@
 'use client';
 
-import { MoreVertical } from 'lucide-react';
 import { useState } from 'react';
+
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { MoreVertical } from 'lucide-react';
 import { overlay } from 'overlay-kit';
 
+import { squadCommentDeleteFetch, squadCommentUpdateFetch, squadReplyCreateFetch } from '@/entities/squad/api';
+import { squadQueries } from '@/entities/squad/api/squad.queries';
 import type { SquadCommentItem } from '@/entities/squad/types/squad.types';
-import {
-  squadCommentUpdateFetch,
-  squadCommentDeleteFetch,
-  squadReplyCreateFetch,
-} from '@/entities/squad/api';
-import { closeWithAnimation } from '@/shared/lib/overlay';
+
 import { OVERLAY_ANIMATION_DURATION } from '@/shared/config';
+import { closeWithAnimation } from '@/shared/lib/overlay';
 import { useApiMutation } from '@/shared/lib/queries';
 import { Alert } from '@/shared/ui/Alert';
 import { BUTTON } from '@/shared/ui/Alert/style';
 import { Avatar } from '@/shared/ui/Avatar';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { Button } from '@/shared/ui/ui/button';
-import { squadQueries } from '@/entities/squad/api/squad.queries';
 
 import { CommentInput } from './CommentInput';
 
@@ -29,10 +28,59 @@ interface CommentItemProps {
   isReply?: boolean;
 }
 
+interface ReplyListProps {
+  squadId: number;
+  parentId: number;
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+/** 대댓글은 댓글 목록에 포함되지 않아, 펼칠 때 별도로 조회한다. */
+const ReplyList = ({ squadId, parentId, isOpen, onToggle }: ReplyListProps) => {
+  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    ...squadQueries.replies({ squadId, parentId }),
+    enabled: isOpen,
+  });
+  const replies = data?.pages.flatMap((page) => page.data.results) ?? [];
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 pl-6">
+      <button
+        type="button"
+        className="self-start text-100 font-medium leading-130 text-grayscale500"
+        onClick={onToggle}
+      >
+        {isOpen ? '답글 숨기기' : '답글 보기'}
+      </button>
+      {isOpen && (
+        <>
+          {replies.map((reply) => (
+            <CommentItem key={reply.id} squadId={squadId} comment={reply} isReply />
+          ))}
+          {!isLoading && replies.length === 0 && (
+            <p className="text-100 leading-130 text-grayscale400">아직 답글이 없어요.</p>
+          )}
+          {hasNextPage && (
+            <button
+              type="button"
+              className="self-start text-100 font-medium leading-130 text-grayscale500"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+            >
+              답글 더 보기
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
 export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemProps) => {
   const [editMode, setEditMode] = useState(false);
   const [editValue, setEditValue] = useState(comment.content);
   const [showReplyInput, setShowReplyInput] = useState(false);
+  const [showReplies, setShowReplies] = useState(false);
 
   const invalidateKey = [...squadQueries.root(), 'comments', squadId];
 
@@ -55,13 +103,14 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
     return (
       <div className="flex flex-col gap-1 p-2">
         <p className="text-200 leading-130 text-grayscale400">삭제된 댓글입니다.</p>
-        {/* 대댓글이 있으면 삭제된 댓글 아래도 표시 */}
-        {!isReply && comment.replies.length > 0 && (
-          <div className="flex flex-col gap-2 pl-6 mt-1">
-            {comment.replies.map((reply) => (
-              <CommentItem key={reply.id} squadId={squadId} comment={reply} isReply />
-            ))}
-          </div>
+        {/* 삭제된 댓글의 대댓글도 조회할 수 있다 */}
+        {!isReply && (
+          <ReplyList
+            squadId={squadId}
+            parentId={comment.id}
+            isOpen={showReplies}
+            onToggle={() => setShowReplies((prev) => !prev)}
+          />
         )}
       </div>
     );
@@ -138,6 +187,7 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
   const handleReplySubmit = async (content: string) => {
     await replyMutation.mutateAsync({ squadId, parentId: comment.id, content });
     setShowReplyInput(false);
+    setShowReplies(true);
   };
 
   return (
@@ -145,9 +195,7 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
           <Avatar className="size-4" />
-          <span className="text-100 font-bold leading-130 text-grayscale900">
-            {comment.writer?.nickname}
-          </span>
+          <span className="text-100 font-bold leading-130 text-grayscale900">{comment.writer?.nickname}</span>
         </div>
         {comment.states.canDelete && (
           <button type="button" aria-label="댓글 옵션" onClick={handleOpenMenu}>
@@ -189,7 +237,7 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
           </Button>
         </div>
       ) : (
-        <p className="w-full text-300 font-regular leading-130 text-grayscale900 tracking-[-0.32px] [word-break:break-word] whitespace-pre-wrap">
+        <p className="w-full whitespace-pre-wrap text-300 font-regular leading-130 tracking-[-0.32px] text-grayscale900 [word-break:break-word]">
           {comment.content}
         </p>
       )}
@@ -198,7 +246,7 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
       {!isReply && !editMode && (
         <button
           type="button"
-          className="self-start text-100 font-medium leading-130 text-grayscale500 mt-0.5"
+          className="mt-0.5 self-start text-100 font-medium leading-130 text-grayscale500"
           onClick={() => setShowReplyInput((prev) => !prev)}
         >
           답글
@@ -206,17 +254,18 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
       )}
 
       {/* 대댓글 목록 */}
-      {!isReply && comment.replies.length > 0 && (
-        <div className="flex flex-col gap-2 pl-6 mt-1">
-          {comment.replies.map((reply) => (
-            <CommentItem key={reply.id} squadId={squadId} comment={reply} isReply />
-          ))}
-        </div>
+      {!isReply && (
+        <ReplyList
+          squadId={squadId}
+          parentId={comment.id}
+          isOpen={showReplies}
+          onToggle={() => setShowReplies((prev) => !prev)}
+        />
       )}
 
       {/* 답글 입력창 */}
       {!isReply && showReplyInput && (
-        <div className="pl-6 mt-1">
+        <div className="mt-1 pl-6">
           <CommentInput placeholder="답글을 입력해 보세요" onSubmit={handleReplySubmit} />
         </div>
       )}

@@ -1,10 +1,10 @@
-import type { NotificationListItem } from '../types/notification.types';
-
 import { apiFetch } from '@/shared/api/common';
 import type { ResponseModel } from '@/shared/api/model';
 
+import type { NotificationListItem } from '../types/notification.types';
+
 export interface NotificationListGetFetchParams {
-  /** 페이지 번호 (0부터 시작) */
+  /** 페이지 번호 (1부터 시작) */
   page?: number;
   /** 한 페이지당 개수 */
   size?: number;
@@ -29,7 +29,7 @@ export interface NotificationListGetFetchResponseProps extends ResponseModel {
 
 /**
  * 내 알림 목록 조회
- * - GET /api/members/me/notifications
+ * - GET /api/notifications
  */
 export const notificationListGetFetch = ({ page, size }: NotificationListGetFetchParams = {}) => {
   const params = new URLSearchParams();
@@ -37,5 +37,5 @@ export const notificationListGetFetch = ({ page, size }: NotificationListGetFetc
   if (size !== undefined) params.append('size', String(size));
   const query = params.toString();
 
-  return apiFetch.get<NotificationListGetFetchResponseProps>(`/members/me/notifications${query ? `?${query}` : ''}`);
+  return apiFetch.get<NotificationListGetFetchResponseProps>(`/notifications${query ? `?${query}` : ''}`);
 };

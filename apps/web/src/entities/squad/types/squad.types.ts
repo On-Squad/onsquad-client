@@ -174,6 +174,6 @@ export interface SquadCommentItem {
   deletedAt?: string;
   /** 작성자 정보 (삭제 안 된 경우만) */
   writer?: SquadUserInfo;
-  /** 대댓글 목록 (1단계 중첩) */
+  /** 댓글 목록 API 에서는 빈 배열. 대댓글은 squadReplyListGetFetch 로 조회한다. */
   replies: SquadCommentItem[];
 }

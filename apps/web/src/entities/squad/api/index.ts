@@ -16,5 +16,6 @@ export * from './member/squadDelegateLeaderFetch';
 export * from './comment/squadCommentListGetFetch';
 export * from './comment/squadCommentCreateFetch';
 export * from './comment/squadReplyCreateFetch';
+export * from './comment/squadReplyListGetFetch';
 export * from './comment/squadCommentUpdateFetch';
 export * from './comment/squadCommentDeleteFetch';

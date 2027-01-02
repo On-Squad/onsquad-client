@@ -23,4 +23,4 @@ export interface CrewCheckResponseProps extends ResponseModel {
  * 크루명 중복조회
  */
 export const crewCheckGetFetch = ({ crewName }: CrewCheckGetFetchParams) =>
-  apiFetch.get<CrewCheckResponseProps>(`/crews/check?name=${crewName}`);
+  apiFetch.get<CrewCheckResponseProps>(`/crews/check-name?name=${crewName}`);

@@ -58,7 +58,7 @@ export interface NotificationMessage {
 }
 
 /**
- * 회원 알림 목록 API 항목. (GET /api/members/me/notifications)
+ * 회원 알림 목록 API 항목. (GET /api/notifications)
  * - SSE 메시지와 달리 `occurredAt`(발생 시각) 을 포함한다.
  */
 export interface NotificationListItem {

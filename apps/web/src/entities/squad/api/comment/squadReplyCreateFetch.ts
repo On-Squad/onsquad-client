@@ -22,7 +22,7 @@ export interface SquadReplyCreateFetchResponseProps extends ResponseModel {
 
 /**
  * 스쿼드 대댓글 작성
- * - POST /api/squads/{squadId}/replies/{parentId}
+ * - POST /api/squads/{squadId}/comments/{parentId}/replies
  */
 export const squadReplyCreateFetch = ({ squadId, parentId, content }: SquadReplyCreateFetchParams) =>
-  apiFetch.post<SquadReplyCreateFetchResponseProps>(`/squads/${squadId}/replies/${parentId}`, { content });
+  apiFetch.post<SquadReplyCreateFetchResponseProps>(`/squads/${squadId}/comments/${parentId}/replies`, { content });

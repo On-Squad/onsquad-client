@@ -28,7 +28,7 @@ describe('notificationQueries.infiniteList() — infiniteQuery', () => {
 
   it('401 응답 시 isError가 true이다', async () => {
     server.use(
-      http.get('http://localhost/api/bff/members/me/notifications', () =>
+      http.get('http://localhost/api/bff/notifications', () =>
         HttpResponse.json(
           { success: false, status: 401, error: { code: 'UNAUTHORIZED', message: '인증이 필요합니다.' } },
           { status: 401 },
