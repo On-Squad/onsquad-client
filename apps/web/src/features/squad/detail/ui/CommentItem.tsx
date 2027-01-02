@@ -31,46 +31,34 @@ interface CommentItemProps {
 interface ReplyListProps {
   squadId: number;
   parentId: number;
-  isOpen: boolean;
-  onToggle: () => void;
 }
 
-/** 대댓글은 댓글 목록에 포함되지 않아, 펼칠 때 별도로 조회한다. */
-const ReplyList = ({ squadId, parentId, isOpen, onToggle }: ReplyListProps) => {
-  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    ...squadQueries.replies({ squadId, parentId }),
-    enabled: isOpen,
-  });
+const ACTION_CLASS = 'text-100 font-medium leading-130 text-grayscale500';
+
+/** 대댓글은 댓글 목록에 포함되지 않아, 펼쳤을 때 마운트해 별도로 조회한다. */
+const ReplyList = ({ squadId, parentId }: ReplyListProps) => {
+  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
+    squadQueries.replies({ squadId, parentId }),
+  );
   const replies = data?.pages.flatMap((page) => page.data.results) ?? [];
 
   return (
     <div className="mt-1 flex flex-col gap-2 pl-6">
-      <button
-        type="button"
-        className="self-start text-100 font-medium leading-130 text-grayscale500"
-        onClick={onToggle}
-      >
-        {isOpen ? '답글 숨기기' : '답글 보기'}
-      </button>
-      {isOpen && (
-        <>
-          {replies.map((reply) => (
-            <CommentItem key={reply.id} squadId={squadId} comment={reply} isReply />
-          ))}
-          {!isLoading && replies.length === 0 && (
-            <p className="text-100 leading-130 text-grayscale400">아직 답글이 없어요.</p>
-          )}
-          {hasNextPage && (
-            <button
-              type="button"
-              className="self-start text-100 font-medium leading-130 text-grayscale500"
-              disabled={isFetchingNextPage}
-              onClick={() => void fetchNextPage()}
-            >
-              답글 더 보기
-            </button>
-          )}
-        </>
+      {replies.map((reply) => (
+        <CommentItem key={reply.id} squadId={squadId} comment={reply} isReply />
+      ))}
+      {!isLoading && replies.length === 0 && (
+        <p className="text-100 leading-130 text-grayscale400">아직 답글이 없어요.</p>
+      )}
+      {hasNextPage && (
+        <button
+          type="button"
+          className={`self-start ${ACTION_CLASS}`}
+          disabled={isFetchingNextPage}
+          onClick={() => void fetchNextPage()}
+        >
+          답글 더보기
+        </button>
       )}
     </div>
   );
@@ -99,19 +87,19 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
     invalidateKey,
   });
 
+  const replyToggle = (
+    <button type="button" className={ACTION_CLASS} onClick={() => setShowReplies((prev) => !prev)}>
+      {showReplies ? '답글 숨기기' : '답글 보기'}
+    </button>
+  );
+
   if (comment.deleted) {
     return (
       <div className="flex flex-col gap-1 p-2">
         <p className="text-200 leading-130 text-grayscale400">삭제된 댓글입니다.</p>
         {/* 삭제된 댓글의 대댓글도 조회할 수 있다 */}
-        {!isReply && (
-          <ReplyList
-            squadId={squadId}
-            parentId={comment.id}
-            isOpen={showReplies}
-            onToggle={() => setShowReplies((prev) => !prev)}
-          />
-        )}
+        {!isReply && <div className="flex">{replyToggle}</div>}
+        {!isReply && showReplies && <ReplyList squadId={squadId} parentId={comment.id} />}
       </div>
     );
   }
@@ -242,26 +230,21 @@ export const CommentItem = ({ squadId, comment, isReply = false }: CommentItemPr
         </p>
       )}
 
-      {/* 답글 버튼 (최상위 댓글에만, 편집 모드 아닐 때) */}
+      {/* 답글 달기 / 보기 (최상위 댓글에만, 편집 모드 아닐 때) */}
       {!isReply && !editMode && (
-        <button
-          type="button"
-          className="mt-0.5 self-start text-100 font-medium leading-130 text-grayscale500"
-          onClick={() => setShowReplyInput((prev) => !prev)}
-        >
-          답글
-        </button>
+        <div className="mt-0.5 flex items-center gap-2">
+          <button type="button" className={ACTION_CLASS} onClick={() => setShowReplyInput((prev) => !prev)}>
+            답글 달기
+          </button>
+          <span className={ACTION_CLASS} aria-hidden>
+            ·
+          </span>
+          {replyToggle}
+        </div>
       )}
 
       {/* 대댓글 목록 */}
-      {!isReply && (
-        <ReplyList
-          squadId={squadId}
-          parentId={comment.id}
-          isOpen={showReplies}
-          onToggle={() => setShowReplies((prev) => !prev)}
-        />
-      )}
+      {!isReply && showReplies && <ReplyList squadId={squadId} parentId={comment.id} />}
 
       {/* 답글 입력창 */}
       {!isReply && showReplyInput && (

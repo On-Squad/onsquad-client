@@ -84,14 +84,10 @@ describe('squadQueries', () => {
   });
 
   describe('comments', () => {
-    it('squadId와 page, size가 queryKey에 포함된다', () => {
-      const opts = squadQueries.comments({ squadId: 9, page: 0, size: 15 });
-      expect(opts.queryKey).toEqual(['squad', 'comments', 9, 0, 15]);
-    });
-
-    it('옵셔널 파라미터 미전달 시 queryKey에 undefined가 포함된다', () => {
+    it('대댓글 키와 겹치지 않게 list 로 구분하고 1페이지부터 조회한다', () => {
       const opts = squadQueries.comments({ squadId: 9 });
-      expect(opts.queryKey).toEqual(['squad', 'comments', 9, undefined, undefined]);
+      expect(opts.queryKey).toEqual(['squad', 'comments', 9, 'list', 10]);
+      expect(opts.initialPageParam).toBe(1);
     });
   });
 });

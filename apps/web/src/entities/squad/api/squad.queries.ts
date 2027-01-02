@@ -48,10 +48,19 @@ export const squadQueries = {
       initialPageParam: 1,
     }),
 
-  comments: ({ squadId, page, size }: { squadId: number; page?: number; size?: number }) =>
-    makeQueryOptions([...squadQueries.root(), 'comments', squadId, page, size], () =>
-      squadCommentListGetFetch({ squadId, page, size }),
-    ),
+  comments: ({ squadId, size = 10 }: { squadId: number; size?: number }) =>
+    infiniteQueryOptions({
+      queryKey: [...squadQueries.root(), 'comments', squadId, 'list', size],
+      queryFn: async ({ pageParam }) => {
+        const res = await squadCommentListGetFetch({ squadId, size, page: pageParam });
+        return {
+          data: res.data.data,
+          nextPage: res.data.data.resultsSize === size ? pageParam + 1 : undefined,
+        };
+      },
+      getNextPageParam: (lastPage) => lastPage.nextPage,
+      initialPageParam: 1,
+    }),
 
   /** 댓글 수정/삭제 시 함께 무효화되도록 comments 키 하위에 둔다. */
   replies: ({ squadId, parentId, size = 10 }: { squadId: number; parentId: number; size?: number }) =>
